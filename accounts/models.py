@@ -15,8 +15,13 @@ class Profile(BaseModel):
     profile_image = models.ImageField(upload_to='profile', null=True, blank=True)
 
 
+
 @receiver(post_save, sender=User)
-def send_email_token(sender, instance, created, **kwargs):
+def send_email_token(sender, instance, created, raw=False, **kwargs):
+    # Do not create profiles or send emails during fixture imports.
+    if raw:
+        return
+
     try:
         if created:
             email_token = str(uuid.uuid4())
@@ -28,6 +33,7 @@ def send_email_token(sender, instance, created, **kwargs):
     except Exception as e:
         print(f"EMAIL ERROR: {e}")
         raise
+
 
 
 # ================= CART MODEL =================
