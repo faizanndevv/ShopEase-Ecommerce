@@ -1,0 +1,91 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Products | ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+.management-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+}
+.management-header h1 {font-size:23px;}
+.management-header p {font-size:13px;color:#858b94;margin-top:6px;}
+.management-count {
+    background:#fff;padding:12px 18px;border-radius:9px;
+    font-size:13px;border:1px solid #edf0f3;
+}
+.management-table {
+    width:100%;border-collapse:collapse;min-width:650px;
+}
+.management-table th {
+    text-align:left;color:#858b94;font-size:12px;
+    padding:15px 12px;border-bottom:1px solid #edf0f3;
+}
+.management-table td {
+    padding:14px 12px;font-size:13px;
+    border-bottom:1px solid #edf0f3;
+}
+.management-table tr:last-child td {border:0;}
+.product-thumb {
+    width:42px;height:42px;object-fit:cover;
+    border-radius:8px;background:#f0f3f4;
+}
+.product-name {font-weight:600;}
+.price {font-weight:600;color:#284b49;}
+.empty-row {text-align:center;color:#858b94;padding:35px!important;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="management-header">
+    <div>
+        <h1>Products</h1>
+        <p>View and manage your ShopEase products.</p>
+    </div>
+    <div class="management-count">
+        Total Products: <strong>{{ total_products }}</strong>
+    </div>
+</div>
+
+<div class="content-card">
+    <div class="table-responsive">
+        <table class="management-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Slug</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>
+                        {% with photo=product.product_images.all|first %}
+                            {% if photo %}
+                                <img src="{{ photo.image.url }}" class="product-thumb" alt="{{ product.product_name }}">
+                            {% else %}
+                                <div class="product-thumb"></div>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td class="product-name">{{ product.product_name }}</td>
+                    <td>{{ product.category.category_name }}</td>
+                    <td class="price">Rs. {{ product.price }}</td>
+                    <td>{{ product.slug }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-row">No products found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

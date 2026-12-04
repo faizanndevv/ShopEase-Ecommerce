@@ -1,0 +1,295 @@
+
+{% extends "base/base.html" %}
+
+{% block title %}ShopEase | Edit Address{% endblock %}
+
+{% block content %}
+
+<style>
+    .edit-address-page {
+        background: #f7f8fd;
+        min-height: 70vh;
+        padding: 45px 0 60px;
+    }
+
+    .edit-address-container {
+        max-width: 750px;
+        margin: auto;
+    }
+
+    .edit-address-card {
+        background: #fff;
+        border: 1px solid #e4eaf8;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 18px rgba(10, 34, 164, .04);
+    }
+
+    .edit-address-heading {
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e4eaf8;
+    }
+
+    .edit-address-heading h2 {
+        color: #0A22A4;
+        font-size: 27px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .edit-address-heading p {
+        color: #6b7280;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .address-form label {
+        color: #303747;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .address-form .form-control {
+        height: 46px;
+        border: 1px solid #dfe5f1;
+        border-radius: 7px;
+        font-size: 14px;
+        box-shadow: none;
+    }
+
+    .address-form textarea.form-control {
+        height: 105px;
+        resize: vertical;
+    }
+
+    .address-form .form-control:focus {
+        border-color: #00DDEB;
+        box-shadow: 0 0 0 3px rgba(0, 221, 235, .12);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+
+    .save-address-btn {
+        background: #0A22A4;
+        color: #fff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 7px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .save-address-btn:hover {
+        background: #081a80;
+    }
+
+    .cancel-address-btn {
+        background: #eef2ff;
+        color: #0A22A4;
+        padding: 12px 24px;
+        border-radius: 7px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .cancel-address-btn:hover {
+        background: #e0e7ff;
+        color: #0A22A4;
+        text-decoration: none;
+    }
+
+    @media(max-width: 576px) {
+        .edit-address-page {
+            padding: 25px 12px 40px;
+        }
+
+        .edit-address-card {
+            padding: 20px;
+        }
+
+        .edit-address-heading h2 {
+            font-size: 23px;
+        }
+
+        .form-actions > * {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+<section class="edit-address-page">
+
+    <div class="container edit-address-container">
+
+        <div class="edit-address-card">
+
+            <!-- Page Heading -->
+            <div class="edit-address-heading">
+
+                <h2>
+                    <i class="fa fa-edit mr-2"></i>
+                    Edit Address
+                </h2>
+
+                <p>
+                    Update your saved delivery address details.
+                </p>
+
+            </div>
+
+            <!-- Address Edit Form -->
+            <form method="POST" class="address-form">
+
+                {% csrf_token %}
+
+                <div class="form-row">
+
+                    <!-- Full Name -->
+                    <div class="form-group col-md-6">
+
+                        <label>Full Name</label>
+
+                        <input
+                            type="text"
+                            name="full_name"
+                            class="form-control"
+                            value="{{ address.full_name }}"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="form-group col-md-6">
+
+                        <label>Phone Number</label>
+
+                        <input
+                            type="tel"
+                            name="phone_number"
+                            class="form-control"
+                            value="{{ address.phone_number }}"
+                            maxlength="20"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- Address -->
+                    <div class="form-group col-12">
+
+                        <label>Complete Address</label>
+
+                        <textarea
+                            name="address_line"
+                            class="form-control"
+                            required
+                        >{{ address.address_line }}</textarea>
+
+                    </div>
+
+                    <!-- City -->
+                    <div class="form-group col-md-6">
+
+                        <label>City</label>
+
+                        <input
+                            type="text"
+                            name="city"
+                            class="form-control"
+                            value="{{ address.city }}"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- Province -->
+                    <div class="form-group col-md-6">
+
+                        <label>Province / State</label>
+
+                        <input
+                            type="text"
+                            name="province"
+                            class="form-control"
+                            value="{{ address.province }}"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- Postal Code -->
+                    <div class="form-group col-md-6">
+
+                        <label>Postal Code</label>
+
+                        <input
+                            type="text"
+                            name="postal_code"
+                            class="form-control"
+                            value="{{ address.postal_code }}"
+                            maxlength="20"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- Country -->
+                    <div class="form-group col-md-6">
+
+                        <label>Country</label>
+
+                        <input
+                            type="text"
+                            name="country"
+                            class="form-control"
+                            value="{{ address.country }}"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Form Buttons -->
+                <div class="form-actions">
+
+                    <button type="submit" class="save-address-btn">
+
+                        <i class="fa fa-save mr-2"></i>
+                        Save Changes
+
+                    </button>
+
+                    <a href="{% url 'addresses' %}"
+                       class="cancel-address-btn">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

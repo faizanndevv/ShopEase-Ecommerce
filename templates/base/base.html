@@ -1,0 +1,874 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}ShopEase{% endblock %}</title>
+
+    <!-- Bootstrap 4 -->
+    <link href="{% static 'css/bootstrap.css' %}" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="{% static 'fonts/fontawesome/css/all.min.css' %}" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="{% static 'css/ui.css' %}" rel="stylesheet">
+    <link href="{% static 'css/responsive.css' %}" rel="stylesheet">
+
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+
+    <style>
+        :root {
+            --brand: #0A22A4;          /* Deep Royal Blue */
+            --cyan: #00DDEB;           /* Cyan Turquoise  */
+            --white: #FFFFFF;
+            --hover: #EEF2FF;
+            --border: #E4EAF8;
+            --muted: #64748B;
+            --danger: #E5121B;
+            --header-h: 74px;
+            --sidebar-w: 248px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body { margin: 0; }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: var(--white);
+            color: var(--brand);
+            font-family: Arial, sans-serif;
+        }
+
+        body.sidebar-locked { overflow: hidden; }
+
+        /* ================= HEADER ================= */
+
+        .shop-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: var(--header-h);
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            padding: 0 24px;
+            background: var(--brand);
+            color: var(--white);
+        }
+
+        .menu-btn {
+            display: none;                 /* hidden on desktop, shown on mobile */
+            flex: 0 0 38px;
+            width: 38px;
+            height: 38px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--white);
+            font-size: 22px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .header-logo { flex: 0 0 auto; display: flex; align-items: center; }
+        .header-logo img { height: 44px; width: auto; display: block; }
+
+        .shop-search {
+            flex: 1;
+            display: flex;
+            max-width: 1010px;
+            height: 42px;
+            margin: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--white);
+        }
+
+        .shop-search input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            padding: 0 18px;
+            font-size: 16px;
+            color: var(--brand);
+            background: transparent;
+        }
+
+        .shop-search input::placeholder { color: var(--brand); opacity: .75; }
+
+        .shop-search button {
+            flex: 0 0 56px;
+            border: 0;
+            border-left: 1px solid var(--border);
+            background: var(--white);
+            color: var(--brand);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .shop-search:focus-within { box-shadow: 0 0 0 2px var(--cyan); }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            margin-left: auto;
+        }
+
+        .profile-link,
+        .cart-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            color: var(--white) !important;
+            text-decoration: none !important;
+        }
+
+        .profile-link i { font-size: 40px; line-height: 1; }
+
+        .profile-link img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--white);
+            object-fit: cover;
+            display: block;
+        }
+
+        .cart-link i { font-size: 28px; }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -12px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            border-radius: 9px;
+            background: var(--danger);
+            color: var(--white);
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 18px;
+            text-align: center;
+        }
+
+        /* Profile hover/focus dropdown (pure CSS; icon itself is still a link) */
+        .profile-menu { position: relative; padding: 14px 0; }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            min-width: 170px;
+            padding: 6px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(10, 34, 164, .15);
+        }
+
+        .profile-menu:hover .profile-dropdown,
+        .profile-menu:focus-within .profile-dropdown { display: block; }
+
+        .profile-dropdown a,
+        .profile-dropdown button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: none;
+            color: var(--brand);
+            font-size: 14px;
+            font-family: inherit;
+            text-align: left;
+            text-decoration: none !important;
+            cursor: pointer;
+        }
+
+        .profile-dropdown a:hover,
+        .profile-dropdown button:hover { background: var(--hover); }
+        .profile-dropdown i { width: 16px; text-align: center; font-size: 14px; }
+
+        /* ================= LAYOUT ================= */
+
+        .shop-body {
+            flex: 1;
+            display: flex;
+            align-items: stretch;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .shop-sidebar {
+            flex: 0 0 var(--sidebar-w);
+            width: var(--sidebar-w);
+            background: var(--white);
+            border-right: 1px solid var(--border);
+        }
+
+        .sidebar-inner {
+            position: sticky;
+            top: var(--header-h);
+            height: calc(100vh - var(--header-h));
+            overflow-y: auto;
+            padding: 14px 8px 20px;
+        }
+
+        .side-menu { list-style: none; margin: 0; padding: 0; }
+        .side-menu li { margin-bottom: 4px; }
+
+        .side-link {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            height: 44px;
+            padding: 0 12px 0 0;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--brand) !important;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 500;
+            text-align: left;
+            text-decoration: none !important;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .15s ease;
+        }
+
+        .side-icon {
+            flex: 0 0 52px;
+            width: 52px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .side-chevron { margin-left: auto; font-size: 13px; }
+
+        .side-link:hover { background: var(--hover); }
+
+        .side-link.active {
+            height: 52px;
+            background: var(--brand);
+            color: var(--white) !important;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .side-link:focus-visible,
+        .menu-btn:focus-visible,
+        .profile-link:focus-visible,
+        .cart-link:focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 2px;
+        }
+
+        .side-heading {
+            margin: 18px 0 8px;
+            padding: 14px 14px 0;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .side-menu.secondary .side-link { height: 40px; font-size: 14px; }
+        .side-menu.secondary .side-icon { font-size: 16px; }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1040;
+            background: rgba(10, 34, 164, .35);
+        }
+
+        /* ================= MAIN ================= */
+
+        .shop-main {
+            flex: 1;
+            min-width: 0;
+            background: var(--white);
+        }
+
+        .page-content { padding: 20px 24px; }
+
+        
+
+/* ================= FOOTER ================= */
+
+.shop-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 15px;
+    width: 100%;
+    min-height: 65px;
+    padding: 10px 20px;
+    background: var(--brand);
+    color: var(--white);
+    font-size: 13px;
+}
+
+/* FOOTER BRAND */
+
+.footer-brand,
+.footer-links,
+.footer-pay {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.footer-brand {
+    white-space: nowrap;
+}
+
+.footer-brand img {
+    height: 28px;
+    width: auto;
+    display: block;
+}
+
+.footer-divider,
+.footer-sep {
+    display: inline-block;
+    flex: 0 0 1px;
+    width: 1px;
+    height: 20px;
+    background: rgba(255,255,255,.65);
+}
+
+/* FOOTER LINKS */
+
+.footer-links {
+    white-space: nowrap;
+    gap: 12px;
+}
+
+.footer-links a {
+    color: var(--white);
+    text-decoration: none;
+}
+
+.footer-links a:hover {
+    color: var(--cyan);
+}
+
+.footer-social {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.footer-social a {
+    color: var(--white);
+    font-size: 19px;
+    line-height: 1;
+}
+
+/* PAYMENT METHODS */
+
+.footer-pay {
+    white-space: nowrap;
+    gap: 8px;
+}
+
+.footer-pay img {
+    height: 28px;
+    width: 65px;
+    padding: 4px 7px;
+    background: #fff;
+    border-radius: 5px;
+    object-fit: contain;
+    display: block;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+    .shop-footer {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 12px;
+        gap: 12px 20px;
+    }
+
+    .footer-brand,
+    .footer-links,
+    .footer-pay {
+        justify-content: center;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 575.98px) {
+    .shop-footer {
+        flex-direction: column;
+        text-align: center;
+        padding: 14px 10px;
+    }
+
+    .footer-brand,
+    .footer-links,
+    .footer-pay {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .footer-divider,
+    .footer-sep {
+        display: none;
+    }
+}
+
+
+
+        /* ================= FEEDBACK (Django messages) ================= */
+
+        .toast-stack {
+            position: fixed;
+            top: calc(var(--header-h) + 12px);
+            right: 20px;
+            z-index: 1200;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast-msg {
+            max-width: 320px;
+            padding: 10px 14px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--brand);
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(10, 34, 164, .10);
+            font-size: 13px;
+        }
+
+        .toast-msg.error, .toast-msg.danger { border-left-color: #dc3545; }
+        .toast-msg.success { border-left-color: #1a9d5b; }
+
+        /* ================= TRUST INFO STRIP (kept from existing base) ================= */
+
+        .trust-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-top: 24px;
+        }
+
+        .trust-item { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
+        .trust-item + .trust-item { border-left: 1px solid var(--border); }
+
+        .trust-item svg {
+            flex: 0 0 26px;
+            width: 26px;
+            height: 26px;
+            fill: none;
+            stroke: var(--brand);
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .trust-item h6 { margin: 0 0 2px; font-size: 14px; font-weight: 700; color: var(--brand); }
+        .trust-item p { margin: 0; font-size: 12px; color: var(--muted); }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 991.98px) {
+            .menu-btn { display: inline-flex; }
+
+            .shop-header { gap: 14px; padding: 0 14px; }
+            .header-actions { gap: 22px; }
+
+            .shop-sidebar {
+                position: fixed;
+                top: var(--header-h);
+                bottom: 0;
+                left: 0;
+                z-index: 1050;
+                width: 260px;
+                transform: translateX(-100%);
+                transition: transform .22s ease;
+            }
+
+            .shop-sidebar.is-open {
+                transform: translateX(0);
+                box-shadow: 6px 0 24px rgba(10, 34, 164, .20);
+            }
+
+            .sidebar-inner { position: static; height: 100%; }
+            .sidebar-backdrop.show { display: block; top: var(--header-h); }
+
+            .page-content { padding: 14px 12px; }
+            .trust-item + .trust-item { border-left: 0; border-top: 1px solid var(--border); }
+        }
+
+        @media (max-width: 575.98px) {
+            :root { --header-h: 108px; }
+
+            .shop-header {
+                flex-wrap: wrap;
+                align-content: center;
+                gap: 8px 12px;
+                padding: 8px 12px;
+            }
+
+            .header-logo img { height: 34px; }
+            .shop-search { order: 3; flex: 1 1 100%; max-width: none; height: 40px; }
+            .header-actions { gap: 20px; }
+            .profile-link i { font-size: 34px; }
+            .profile-link img { width: 34px; height: 34px; }
+            .cart-link i { font-size: 24px; }
+
+            .toast-stack { left: 12px; right: 12px; }
+            .toast-msg { max-width: none; }
+
+            .shop-footer {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px 14px;
+            }
+
+            .footer-brand,
+            .footer-links,
+            .footer-pay { flex-wrap: wrap; justify-content: center; }
+            .footer-divider, .footer-sep { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .shop-sidebar, .side-link { transition: none; }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+    {% url 'payments' as payments_url %}
+    {% url 'delivery' as delivery_url %}
+    {% url 'addresses' as addresses_url %}
+    {% url 'wishlist' as wishlist_url %}
+    {% with current=request.resolver_match.url_name %}
+
+    <!-- ================= HEADER ================= -->
+
+    <header class="shop-header">
+
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu"
+                aria-controls="shopSidebar" aria-expanded="false">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <a href="{% url 'index' %}" class="header-logo" aria-label="ShopEase home">
+            <img src="{% static 'images/shopease-logo.png.PNG' %}" alt="ShopEase">
+        </a>
+
+        <form action="{% url 'index' %}" method="get" class="shop-search" role="search">
+            <input type="text" name="search" placeholder="Search for products..."
+                   aria-label="Search products" value="{{ request.GET.search }}">
+            <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+        </form>
+
+        <div class="header-actions">
+
+            <div class="profile-menu">
+                {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="profile-link" aria-label="My profile">
+                    {% if user.profile.profile_image %}
+                    <img src="{{ user.profile.profile_image.url }}" alt="Profile">
+                    {% else %}
+                    <i class="fas fa-user-circle"></i>
+                    {% endif %}
+                </a>
+
+                <div class="profile-dropdown">
+                    <a href="{% url 'profile' %}"><i class="far fa-user"></i> My Profile</a>
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit"><i class="fas fa-sign-out-alt"></i> Log Out</button>
+                    </form>
+                </div>
+                {% else %}
+                <a href="{% url 'login' %}" class="profile-link" aria-label="Log in">
+                    <i class="fas fa-user-circle"></i>
+                </a>
+                {% endif %}
+            </div>
+
+            <a href="{% url 'cart' %}" class="cart-link" aria-label="Cart">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count">{{ cart_count|default:0 }}</span>
+            </a>
+
+        </div>
+
+    </header>
+
+    <!-- ================= BODY: SIDEBAR + MAIN ================= -->
+
+    <div class="shop-body">
+
+        <aside class="shop-sidebar" id="shopSidebar" aria-label="Main navigation">
+            <div class="sidebar-inner">
+
+                <!--
+                    Main categories (reference design).
+                    Category links are intentionally inert for now: replace href="#" with the
+                    category listing URL once that page exists. data-category-slug matches
+                    Category.slug and is ready for that wiring.
+                -->
+                
+<ul class="side-menu">
+
+    <li>
+        <a href="{% url 'index' %}"
+           class="side-link {% if current == 'index' %}active{% endif %}"
+           {% if current == 'index' %}aria-current="page"{% endif %}>
+            <i class="fas fa-home side-icon"></i>
+            <span>Home</span>
+        </a>
+    </li>
+
+    {% for category in categories %}
+    <li>
+        <a href="{% url 'category_products' category.slug %}"
+           class="side-link {% if current_category_slug == category.slug %}active{% endif %}"
+           {% if current_category_slug == category.slug %}aria-current="page"{% endif %}>
+
+            {% if category.slug == 'electronics' %}
+                <i class="fas fa-laptop side-icon"></i>
+            {% elif category.slug == 'fashion' %}
+                <i class="fas fa-tshirt side-icon"></i>
+            {% elif category.slug == 'home-living' %}
+                <i class="fas fa-home side-icon"></i>
+            {% elif category.slug == 'accessories' %}
+                <i class="fas fa-headphones side-icon"></i>
+            {% else %}
+                <i class="fas fa-tag side-icon"></i>
+            {% endif %}
+
+            <span>{{ category.category_name }}</span>
+            <i class="fas fa-chevron-right side-chevron"></i>
+        </a>
+    </li>
+    {% endfor %}
+
+</ul>
+
+
+                <!-- Existing account navigation, kept separate from the five main categories -->
+                <p class="side-heading">My Account</p>
+
+                <ul class="side-menu secondary">
+                    <li>
+                        <a href="{% url 'cart' %}"
+                           class="side-link {% if current == 'cart' %}active{% endif %}">
+                            <i class="fas fa-shopping-cart side-icon"></i>
+                            <span>My Cart</span>
+                        </a>
+                    </li>
+
+                    {% if wishlist_url %}
+                    <li>
+                        <a href="{{ wishlist_url }}"
+                           class="side-link {% if current == 'wishlist' %}active{% endif %}">
+                            <i class="far fa-heart side-icon"></i>
+                            <span>Wishlist</span>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li>
+    <a href="{{ payments_url|default:'#' }}"
+       class="side-link {% if current == 'payments' %}active{% endif %}">
+        <i class="fas fa-wallet side-icon"></i>
+        <span>Payments</span>
+    </a>
+</li>
+                    <!-- <li>
+                        <a href="{{ delivery_url|default:'#' }}"
+                           class="side-link {% if current == 'delivery' %}active{% endif %}">
+                            <i class="fas fa-truck side-icon"></i>
+                            <span>Delivery</span>
+                        </a>
+                    </li> -->
+
+                    <li>
+                        <a href="{{ addresses_url|default:'#' }}"
+                           class="side-link {% if current == 'addresses' %}active{% endif %}">
+                            <i class="fas fa-map-marker-alt side-icon"></i>
+                            <span>My Addresses</span>
+                        </a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                    <li>
+                        <!-- POST + CSRF keeps logout working on Django 5+ -->
+                        <form action="{% url 'logout' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="side-link">
+                                <i class="fas fa-sign-out-alt side-icon"></i>
+                                <span>Log Out</span>
+                            </button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li>
+                        <a href="{% url 'login' %}"
+                           class="side-link {% if current == 'login' %}active{% endif %}">
+                            <i class="fas fa-sign-in-alt side-icon"></i>
+                            <span>Log In</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'register' %}"
+                           class="side-link {% if current == 'register' %}active{% endif %}">
+                            <i class="fas fa-user-plus side-icon"></i>
+                            <span>Sign Up</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="shop-main">
+
+            {% if messages %}
+            <div class="toast-stack" aria-live="polite">
+                {% for message in messages %}
+                <div class="toast-msg {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <main class="page-content">
+
+                {% block content %}
+                {% endblock %}
+
+            </main>
+
+        </div>
+
+    </div>
+
+    {% endwith %}
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer class="shop-footer">
+
+        <div class="footer-brand">
+            <img src="{% static 'images/shopease-logo.png.PNG' %}" alt="ShopEase">
+            <span class="footer-divider"></span>
+            <span>&copy; 2025 ShopEase. All rights reserved.</span>
+        </div>
+
+        <nav class="footer-links" aria-label="Footer">
+            <a href="#">Quick Links</a>
+            <span class="footer-sep"></span>
+            <a href="#">Customer Support</a>
+            <span class="footer-sep"></span>
+            <span>Follow Us</span>
+            <div class="footer-social">
+                <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                <a href="https://twitter.com/" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            </div>
+        </nav>
+
+        <div class="footer-pay">
+            <span>Secure Payments:</span>
+            <img src="{% static 'images/visa_footer.png' %}" alt="Visa">
+            <img src="{% static 'images/icons/pay-mastercard.png' %}" alt="Mastercard">
+            <img src="{% static 'images/paypal_footer.png' %}" alt="PayPal">
+        </div>
+
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script src="{% static 'js/jquery-2.0.0.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+
+    <script>
+        (function () {
+            var sidebar = document.getElementById('shopSidebar');
+            var menuBtn = document.getElementById('menuBtn');
+            var backdrop = document.getElementById('sidebarBackdrop');
+            var mobile = window.matchMedia('(max-width: 991.98px)');
+
+            function setOpen(open) {
+                sidebar.classList.toggle('is-open', open);
+                menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                backdrop.classList.toggle('show', open);
+                document.body.classList.toggle('sidebar-locked', open);
+            }
+
+            menuBtn.addEventListener('click', function () {
+                setOpen(!sidebar.classList.contains('is-open'));
+            });
+            backdrop.addEventListener('click', function () { setOpen(false); });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { setOpen(false); }
+            });
+            sidebar.addEventListener('click', function (e) {
+                if (mobile.matches && e.target.closest('a')) { setOpen(false); }
+            });
+
+            /* Reset when crossing back to the desktop layout */
+            if (mobile.addEventListener) {
+                mobile.addEventListener('change', function () { setOpen(false); });
+            } else {
+                mobile.addListener(function () { setOpen(false); });
+            }
+
+            /* Auto-dismiss Django messages */
+            var stack = document.querySelector('.toast-stack');
+            if (stack) {
+                setTimeout(function () {
+                    stack.style.transition = 'opacity .3s ease';
+                    stack.style.opacity = '0';
+                    setTimeout(function () { stack.remove(); }, 350);
+                }, 3500);
+            }
+        })();
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

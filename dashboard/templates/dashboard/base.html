@@ -1,0 +1,393 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ShopEase Admin{% endblock %}</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sidebar-width: 250px;
+            --dark: #203c3a;
+            --cyan: #35c5d0;
+            --background: #e9eaed;
+            --white: #ffffff;
+            --text: #20252b;
+            --muted: #858b94;
+            --border: #edf0f3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: white;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 10px 38px;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 30px;
+            background: linear-gradient(
+                120deg,
+                #35c5d0 0 35%,
+                #263f43 35% 65%,
+                #35c5d0 65%
+            );
+            transform: skew(-22deg);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 14px;
+            margin-bottom: 9px;
+            text-decoration: none;
+            color: #343b42;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: .2s;
+        }
+
+        .nav-link:hover {
+            background: #f1f5f5;
+            color: var(--dark);
+        }
+
+        .nav-link.active {
+            background: var(--dark);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 21px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .nav-heading {
+            font-size: 10px;
+            color: #999;
+            padding: 24px 12px 12px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        .main-area {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            background: var(--background);
+            gap: 20px;
+        }
+
+        .search-box {
+            width: min(430px, 55%);
+            background: white;
+            border-radius: 30px;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+
+        .top-icon {
+            background: white;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 8px;
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #d7e6e5;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .profile-info strong {
+            font-size: 12px;
+            display: block;
+        }
+
+        .profile-info small {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .page-content {
+            padding: 15px 32px 35px;
+        }
+
+        .page-heading {
+            margin-bottom: 22px;
+        }
+
+        .page-heading h1 {
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .page-heading p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 13px;
+            padding: 22px;
+            border: 1px solid var(--border);
+        }
+
+        .logout-link {
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: none;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 20px;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: .25s;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-area {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .page-content {
+                padding: 15px 18px;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .profile-info,
+            .top-icon {
+                display: none;
+            }
+
+            .search-box {
+                width: 65%;
+            }
+
+            .topbar {
+                gap: 10px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-mark"></div>
+        <span>ShopEase</span>
+    </div>
+
+    <nav>
+        <a href="{% url 'dashboard_home' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+            <span class="nav-icon">▦</span> Dashboard
+        </a>
+
+        <a href="{% url 'dashboard_orders' %}" class="nav-link">
+            <span class="nav-icon">▤</span> Orders
+        </a>
+
+        <a href="{% url 'dashboard_products' %}" class="nav-link">
+            <span class="nav-icon">▣</span> Products
+        </a>
+
+        <a href="{% url 'dashboard_categories' %}" class="nav-link">
+            <span class="nav-icon">▧</span> Categories
+        </a>
+
+        <a href="{% url 'dashboard_customers' %}" class="nav-link">
+            <span class="nav-icon">♙</span> Customers
+        </a>
+
+        <a href="{% url 'dashboard_addresses' %}"
+   class="nav-link {% if request.resolver_match.url_name == 'dashboard_addresses' %}active{% endif %}">
+    <span class="nav-icon">⌖</span> Addresses
+</a>
+
+        <a href="{% url 'dashboard_payments' %}" class="nav-link">
+            <span class="nav-icon">▤</span> Payments
+        </a>
+
+        <a href="{% url 'dashboard_reports' %}" class="nav-link">
+            <span class="nav-icon">◷</span> Reports
+        </a>
+
+        <div class="nav-heading">MANAGEMENT</div>
+
+        <a href="{% url 'dashboard_settings' %}" class="nav-link">
+            <span class="nav-icon">⚙</span> Settings
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="nav-link logout-link">
+                <span class="nav-icon">⇥</span> Log Out
+            </button>
+        </form>
+    </div>
+
+</aside>
+
+<div class="main-area">
+
+    <header class="topbar">
+
+        <button class="menu-toggle" onclick="toggleSidebar()">
+            ☰
+        </button>
+
+        <div class="search-box">
+            <span>⌕</span>
+            <input type="search" placeholder="Search...">
+        </div>
+
+        <div class="topbar-right">
+
+            <button class="top-icon">▢</button>
+            <button class="top-icon">♧</button>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+
+        </div>
+
+    </header>
+
+    <main class="page-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+    }
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

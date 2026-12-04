@@ -1,0 +1,310 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Payments | ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+.payment-heading {
+    margin-bottom: 23px;
+}
+
+.payment-heading h1 {
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.payment-heading p {
+    color: #858b94;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.payment-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.payment-stat {
+    background: white;
+    border: 1px solid #edf0f3;
+    border-radius: 12px;
+    padding: 21px;
+}
+
+.payment-stat p {
+    color: #858b94;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.payment-stat h2 {
+    font-size: 27px;
+    font-weight: 700;
+    color: #20252b;
+}
+
+.payment-card {
+    background: white;
+    border: 1px solid #edf0f3;
+    border-radius: 13px;
+    padding: 22px;
+}
+
+.payment-card-header {
+    margin-bottom: 20px;
+}
+
+.payment-card-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.payment-card-header p {
+    color: #858b94;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.payment-table-wrap {
+    overflow-x: auto;
+}
+
+.payment-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.payment-table th {
+    text-align: left;
+    color: #858b94;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 14px 11px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.payment-table td {
+    padding: 16px 11px;
+    font-size: 12px;
+    border-bottom: 1px solid #edf0f3;
+    vertical-align: middle;
+}
+
+.payment-table tr:last-child td {
+    border-bottom: none;
+}
+
+.payment-customer {
+    font-weight: 600;
+    color: #20252b;
+}
+
+.payment-id {
+    color: #858b94;
+    font-size: 11px;
+    max-width: 170px;
+    overflow-wrap: anywhere;
+}
+
+.payment-amount {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.payment-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.status-succeeded {
+    background: #e5f6ed;
+    color: #23814e;
+}
+
+.status-pending {
+    background: #fff4dc;
+    color: #a36c12;
+}
+
+.status-failed {
+    background: #fdeaea;
+    color: #bd4141;
+}
+
+.status-cancelled {
+    background: #edf0f3;
+    color: #626a73;
+}
+
+.status-default {
+    background: #edf0f3;
+    color: #626a73;
+}
+
+.empty-payments {
+    text-align: center;
+    padding: 40px 12px !important;
+    color: #858b94;
+}
+
+@media(max-width: 1000px) {
+    .payment-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 550px) {
+    .payment-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .payment-stat {
+        padding: 15px;
+    }
+
+    .payment-stat h2 {
+        font-size: 23px;
+    }
+
+    .payment-card {
+        padding: 14px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="payment-heading">
+    <h1>Payment Management</h1>
+    <p>Monitor customer payments and Stripe transactions.</p>
+</div>
+
+
+<!-- PAYMENT STATISTICS -->
+
+<div class="payment-stats">
+
+    <div class="payment-stat">
+        <p>Total Payments</p>
+        <h2>{{ total_payments }}</h2>
+    </div>
+
+    <div class="payment-stat">
+        <p>Successful</p>
+        <h2>{{ successful_payments }}</h2>
+    </div>
+
+    <div class="payment-stat">
+        <p>Pending</p>
+        <h2>{{ pending_payments }}</h2>
+    </div>
+
+    <div class="payment-stat">
+        <p>Failed / Cancelled</p>
+        <h2>{{ failed_payments|add:cancelled_payments }}</h2>
+    </div>
+
+</div>
+
+
+<!-- PAYMENT TABLE -->
+
+<div class="payment-card">
+
+    <div class="payment-card-header">
+        <h3>All Transactions</h3>
+        <p>Latest payment records appear first.</p>
+    </div>
+
+    <div class="payment-table-wrap">
+
+        <table class="payment-table">
+
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Payment ID</th>
+                    <th>Amount</th>
+                    <th>Currency</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for payment in payments %}
+
+                <tr>
+                    <td>
+                        <span class="payment-customer">
+                            {{ payment.user.username }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="payment-id">
+                            {{ payment.stripe_session_id }}
+                        </div>
+                    </td>
+
+                    <td class="payment-amount">
+                        {{ payment.amount }}
+                    </td>
+
+                    <td>
+                        {{ payment.currency|upper }}
+                    </td>
+
+                    <td>
+                        <span class="payment-status
+                            {% if payment.status == 'succeeded' %}
+                                status-succeeded
+                            {% elif payment.status == 'pending' %}
+                                status-pending
+                            {% elif payment.status == 'failed' %}
+                                status-failed
+                            {% elif payment.status == 'cancelled' %}
+                                status-cancelled
+                            {% else %}
+                                status-default
+                            {% endif %}">
+                            {{ payment.get_status_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ payment.created_at|date:"d M Y, h:i A" }}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="empty-payments">
+                        No payment records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,308 @@
+
+{% extends "base/base.html" %}
+
+{% block title %}ShopEase | My Addresses{% endblock %}
+
+{% block content %}
+
+<style>
+    .saved-addresses-section {
+        min-height: 70vh;
+        padding: 35px 15px;
+        background: #ffffff;
+    }
+
+    .saved-addresses-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .saved-addresses-heading {
+        color: #0A22A4;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .saved-addresses-description {
+        color: #64748B;
+        font-size: 14px;
+        margin-bottom: 28px;
+    }
+
+    .address-card {
+        height: 100%;
+        background: #ffffff;
+        border: 1px solid #E4EAF8;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 4px 18px rgba(10, 34, 164, 0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .address-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 22px rgba(10, 34, 164, 0.09);
+    }
+
+    .address-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #EEF2FF;
+        color: #0A22A4;
+        border-radius: 10px;
+        font-size: 19px;
+        margin-bottom: 16px;
+    }
+
+    .address-name {
+        color: #0A22A4;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .address-details {
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.9;
+        margin-bottom: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .address-details .fa-phone {
+        color: #0A22A4;
+    }
+
+    .address-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        border-top: 1px solid #E4EAF8;
+        padding-top: 16px;
+        margin-top: 18px;
+    }
+
+    .address-edit-btn {
+        background: #EEF2FF;
+        color: #0A22A4;
+        border: 1px solid #DCE4FF;
+        border-radius: 6px;
+        padding: 8px 15px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .address-edit-btn:hover {
+        background: #0A22A4;
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    .address-delete-btn {
+        background: #FFF0F0;
+        color: #DC3545;
+        border: 1px solid #FFDADA;
+        border-radius: 6px;
+        padding: 8px 15px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .address-delete-btn:hover {
+        background: #DC3545;
+        color: #ffffff;
+    }
+
+    .empty-address-box {
+        background: #F8FAFC;
+        border: 1px dashed #CBD5E1;
+        border-radius: 12px;
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-address-icon {
+        color: #CBD5E1;
+        font-size: 42px;
+        margin-bottom: 18px;
+    }
+
+    .empty-address-box h5 {
+        color: #0A22A4;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .empty-address-box p {
+        color: #64748B;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .add-address-btn {
+        display: inline-block;
+        background: #0A22A4;
+        color: #ffffff;
+        padding: 11px 20px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .add-address-btn:hover {
+        background: #081A80;
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    @media (max-width: 575px) {
+        .saved-addresses-section {
+            padding: 22px 5px;
+        }
+
+        .saved-addresses-heading {
+            font-size: 24px;
+        }
+
+        .address-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+<section class="saved-addresses-section">
+
+    <div class="saved-addresses-container">
+
+        <!-- Page Heading -->
+        <h2 class="saved-addresses-heading">
+            <i class="fas fa-map-marker-alt mr-2"></i>
+            My Addresses
+        </h2>
+
+        <p class="saved-addresses-description">
+            Manage your saved delivery addresses. You can edit or delete
+            your addresses whenever you need.
+        </p>
+
+        <!-- Address Cards -->
+        <div class="row">
+
+            {% for address in addresses %}
+
+                <div class="col-md-6 col-lg-4 mb-4">
+
+                    <div class="address-card">
+
+                        <!-- Address Icon -->
+                        <div class="address-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+
+                        <!-- Customer Name -->
+                        <h5 class="address-name">
+                            {{ address.full_name }}
+                        </h5>
+
+                        <!-- Address Details -->
+                        <p class="address-details">
+
+                            <i class="fas fa-phone mr-2"></i>
+                            {{ address.phone_number }}
+                            <br>
+
+                            {{ address.address_line }}
+                            <br>
+
+                            {{ address.city }}, {{ address.province }}
+                            <br>
+
+                            {{ address.postal_code }}
+                            <br>
+
+                            {{ address.country }}
+
+                        </p>
+
+                        <!-- Edit and Delete Buttons -->
+                        <div class="address-actions">
+
+                            <!-- Edit Button -->
+                            <a href="{% url 'edit_address' address.uid %}"
+                               class="address-edit-btn">
+
+                                <i class="fas fa-edit mr-1"></i>
+                                Edit
+
+                            </a>
+
+                            <!-- Delete Form -->
+                            <form method="POST"
+                                  action="{% url 'delete_address' address.uid %}"
+                                  onsubmit="return confirm('Are you sure you want to delete this address?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="address-delete-btn">
+
+                                    <i class="fas fa-trash mr-1"></i>
+                                    Delete
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <!-- No Addresses Found -->
+                <div class="col-12">
+
+                    <div class="empty-address-box">
+
+                        <div class="empty-address-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+
+                        <h5>No Saved Addresses</h5>
+
+                        <p>
+                            You haven't saved any delivery addresses yet.
+                        </p>
+
+                        <a href="{% url 'address' %}"
+                           class="add-address-btn">
+
+                            <i class="fas fa-plus mr-2"></i>
+                            Add Address
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

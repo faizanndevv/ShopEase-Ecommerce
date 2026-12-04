@@ -1,0 +1,626 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+
+<style>
+/* ================= SETTINGS PAGE ================= */
+
+.settings-page {
+    padding: 10px 0 35px;
+}
+
+.settings-header {
+    margin-bottom: 25px;
+}
+
+.settings-header h2 {
+    color: #203c3a;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.settings-header p {
+    color: #899491;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* SETTINGS LAYOUT */
+
+.settings-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+/* SETTINGS NAVIGATION */
+
+.settings-nav {
+    background: #fff;
+    border: 1px solid #e7eceb;
+    border-radius: 11px;
+    padding: 12px;
+}
+
+.settings-nav a {
+    display: block;
+    padding: 12px 13px;
+    border-radius: 7px;
+    color: #697673;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    transition: .2s;
+}
+
+.settings-nav a:hover,
+.settings-nav a.active {
+    background: #e9f6f5;
+    color: #203c3a;
+}
+
+/* SETTINGS CONTENT */
+
+.settings-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.settings-card {
+    background: #fff;
+    border: 1px solid #e7eceb;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.settings-card-header {
+    padding: 19px 22px;
+    border-bottom: 1px solid #edf0ef;
+}
+
+.settings-card-header h3 {
+    color: #203c3a;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.settings-card-header p {
+    color: #899491;
+    font-size: 12px;
+    margin: 0;
+}
+
+.settings-card-body {
+    padding: 22px;
+}
+
+/* FORM FIELDS */
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.settings-field {
+    margin-bottom: 3px;
+}
+
+.settings-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.settings-field label {
+    display: block;
+    color: #354643;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.settings-field input,
+.settings-field select,
+.settings-field textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #e1e8e6;
+    border-radius: 7px;
+    background: #fff;
+    color: #354643;
+    font-size: 13px;
+    outline: none;
+    transition: .2s;
+}
+
+.settings-field input:focus,
+.settings-field select:focus,
+.settings-field textarea:focus {
+    border-color: #35aeb8;
+    box-shadow: 0 0 0 3px rgba(53,174,184,.10);
+}
+
+.settings-field textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.settings-field small {
+    display: block;
+    color: #99a39f;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+/* PREFERENCE ROWS */
+
+.preference-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #edf0ef;
+}
+
+.preference-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.preference-info strong {
+    display: block;
+    color: #354643;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.preference-info p {
+    color: #899491;
+    font-size: 11px;
+    margin: 0;
+}
+
+/* SWITCH */
+
+.settings-switch {
+    position: relative;
+    width: 43px;
+    height: 23px;
+    flex-shrink: 0;
+}
+
+.settings-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.settings-switch span {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background: #dce4e1;
+    border-radius: 20px;
+    transition: .2s;
+}
+
+.settings-switch span:before {
+    content: "";
+    position: absolute;
+    width: 17px;
+    height: 17px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: .2s;
+}
+
+.settings-switch input:checked + span {
+    background: #35aeb8;
+}
+
+.settings-switch input:checked + span:before {
+    transform: translateX(20px);
+}
+
+/* ACCOUNT INFORMATION */
+
+.account-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.account-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #e9f6f5;
+    color: #203c3a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.account-info h4 {
+    color: #203c3a;
+    font-size: 14px;
+    margin: 0 0 5px;
+}
+
+.account-info p {
+    color: #899491;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* STATUS */
+
+.settings-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: #e5f7ef;
+    color: #16845f;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    background: #169b70;
+    border-radius: 50%;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .settings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .settings-nav a {
+        margin: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-field.full-width {
+        grid-column: auto;
+    }
+
+    .settings-card-header,
+    .settings-card-body {
+        padding: 16px;
+    }
+
+    .settings-header h2 {
+        font-size: 21px;
+    }
+}
+</style>
+
+
+<div class="settings-page">
+
+    <!-- PAGE HEADER -->
+    <div class="settings-header">
+        <h2>Settings</h2>
+        <p>Manage your ShopEase store and administrator preferences.</p>
+    </div>
+
+
+    <div class="settings-layout">
+
+        <!-- SETTINGS NAVIGATION -->
+        <aside class="settings-nav">
+
+            <a href="#general" class="active">General Settings</a>
+            <a href="#store">Store Information</a>
+            <a href="#orders">Order Preferences</a>
+            <a href="#notifications">Notifications</a>
+            <a href="#payments">Payment Settings</a>
+            <a href="#account">Admin Account</a>
+
+        </aside>
+
+
+        <!-- SETTINGS CONTENT -->
+        <div class="settings-content">
+
+            <!-- GENERAL SETTINGS -->
+            <section class="settings-card" id="general">
+
+                <div class="settings-card-header">
+                    <h3>General Settings</h3>
+                    <p>Basic information and preferences for your store.</p>
+                </div>
+
+                <div class="settings-card-body">
+
+                    <div class="settings-grid">
+
+                        <div class="settings-field">
+                            <label>Store Name</label>
+                            <input type="text" value="ShopEase">
+                        </div>
+
+                        <div class="settings-field">
+                            <label>Store Email</label>
+                            <input type="email" placeholder="Enter store email">
+                        </div>
+
+                        <div class="settings-field">
+                            <label>Currency</label>
+                            <select>
+                                <option value="PKR" selected>PKR - Pakistani Rupee</option>
+                                <option value="USD">USD - US Dollar</option>
+                                <option value="EUR">EUR - Euro</option>
+                                <option value="GBP">GBP - British Pound</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-field">
+                            <label>Timezone</label>
+                            <select>
+                                <option selected>Asia/Karachi</option>
+                                <option>UTC</option>
+                                <option>Europe/London</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-field full-width">
+                            <label>Store Description</label>
+                            <textarea placeholder="Write a short description about your store..."></textarea>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- STORE INFORMATION -->
+            <section class="settings-card" id="store">
+
+                <div class="settings-card-header">
+                    <h3>Store Information</h3>
+                    <p>Contact and location details for your business.</p>
+                </div>
+
+                <div class="settings-card-body">
+
+                    <div class="settings-grid">
+
+                        <div class="settings-field">
+                            <label>Contact Phone</label>
+                            <input type="tel" placeholder="Enter phone number">
+                        </div>
+
+                        <div class="settings-field">
+                            <label>Country</label>
+                            <input type="text" value="Pakistan">
+                        </div>
+
+                        <div class="settings-field">
+                            <label>City</label>
+                            <input type="text" placeholder="Enter city">
+                        </div>
+
+                        <div class="settings-field">
+                            <label>Province</label>
+                            <input type="text" placeholder="Enter province">
+                        </div>
+
+                        <div class="settings-field full-width">
+                            <label>Business Address</label>
+                            <textarea placeholder="Enter your business address"></textarea>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- ORDER PREFERENCES -->
+            <section class="settings-card" id="orders">
+
+                <div class="settings-card-header">
+                    <h3>Order Preferences</h3>
+                    <p>Manage general order-related preferences.</p>
+                </div>
+
+                <div class="settings-card-body">
+
+                    <div class="preference-row">
+                        <div class="preference-info">
+                            <strong>Allow Customer Orders</strong>
+                            <p>Allow customers to place orders through your store.</p>
+                        </div>
+
+                        <label class="settings-switch">
+                            <input type="checkbox" checked>
+                            <span></span>
+                        </label>
+                    </div>
+
+                    <div class="preference-row">
+                        <div class="preference-info">
+                            <strong>Guest Browsing</strong>
+                            <p>Allow visitors to browse products without logging in.</p>
+                        </div>
+
+                        <label class="settings-switch">
+                            <input type="checkbox" checked>
+                            <span></span>
+                        </label>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- NOTIFICATIONS -->
+            <section class="settings-card" id="notifications">
+
+                <div class="settings-card-header">
+                    <h3>Notification Preferences</h3>
+                    <p>Choose which store notifications you want to receive.</p>
+                </div>
+
+                <div class="settings-card-body">
+
+                    <div class="preference-row">
+                        <div class="preference-info">
+                            <strong>New Order Notifications</strong>
+                            <p>Get notified when a customer places an order.</p>
+                        </div>
+
+                        <label class="settings-switch">
+                            <input type="checkbox" checked>
+                            <span></span>
+                        </label>
+                    </div>
+
+                    <div class="preference-row">
+                        <div class="preference-info">
+                            <strong>Payment Notifications</strong>
+                            <p>Receive notifications about successful payments.</p>
+                        </div>
+
+                        <label class="settings-switch">
+                            <input type="checkbox" checked>
+                            <span></span>
+                        </label>
+                    </div>
+
+                    <div class="preference-row">
+                        <div class="preference-info">
+                            <strong>Customer Registration</strong>
+                            <p>Receive notifications when new customers register.</p>
+                        </div>
+
+                        <label class="settings-switch">
+                            <input type="checkbox">
+                            <span></span>
+                        </label>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- PAYMENT SETTINGS -->
+            <section class="settings-card" id="payments">
+
+                <div class="settings-card-header">
+                    <h3>Payment Settings</h3>
+                    <p>Payment gateway configuration information.</p>
+                </div>
+
+                <div class="settings-card-body">
+
+                    <div class="preference-row">
+                        <div class="preference-info">
+                            <strong>Stripe Payment Gateway</strong>
+                            <p>Your store uses Stripe Checkout for online payments.</p>
+                        </div>
+
+                        <span class="settings-status">
+                            <span class="status-dot"></span>
+                            Configured
+                        </span>
+                    </div>
+
+                    <div class="preference-row">
+                        <div class="preference-info">
+                            <strong>Payment Currency</strong>
+                            <p>PKR - Pakistani Rupee</p>
+                        </div>
+                    </div>
+
+                    <p style="font-size:11px;color:#899491;margin:18px 0 0;">
+                        For security, Stripe secret keys are not displayed on this page.
+                    </p>
+
+                </div>
+            </section>
+
+
+            <!-- ADMIN ACCOUNT -->
+            <section class="settings-card" id="account">
+
+                <div class="settings-card-header">
+                    <h3>Administrator Account</h3>
+                    <p>Information about the currently logged-in administrator.</p>
+                </div>
+
+                <div class="settings-card-body">
+
+                    <div class="account-info">
+
+                        <div class="account-avatar">
+                            {{ request.user.username|first|upper }}
+                        </div>
+
+                        <div>
+                            <h4>{{ request.user.get_full_name|default:request.user.username }}</h4>
+                            <p>{{ request.user.email }}</p>
+                        </div>
+
+                    </div>
+
+                    <div style="margin-top:20px;">
+                        <span class="settings-status">
+                            <span class="status-dot"></span>
+                            Administrator Account
+                        </span>
+                    </div>
+
+                    <div class="settings-grid" style="margin-top:22px;">
+
+                        <div class="settings-field">
+                            <label>Username</label>
+                            <input type="text" value="{{ request.user.username }}" readonly>
+                        </div>
+
+                        <div class="settings-field">
+                            <label>Email Address</label>
+                            <input type="email" value="{{ request.user.email }}" readonly>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

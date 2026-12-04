@@ -1,0 +1,583 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+
+<style>
+/* ================= REPORTS PAGE ================= */
+
+.reports-page {
+    padding: 10px 0 35px;
+}
+
+.reports-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.reports-header h2 {
+    color: #203c3a;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.reports-header p {
+    color: #899491;
+    font-size: 13px;
+    margin: 0;
+}
+
+.reports-period {
+    padding: 9px 13px;
+    border: 1px solid #e1e8e6;
+    border-radius: 7px;
+    color: #354643;
+    background: #fff;
+    font-size: 12px;
+}
+
+/* SUMMARY CARDS */
+
+.report-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 22px;
+}
+
+.report-stat-card {
+    background: #fff;
+    border: 1px solid #e7eceb;
+    border-radius: 10px;
+    padding: 19px;
+}
+
+.report-stat-label {
+    color: #899491;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.report-stat-value {
+    color: #203c3a;
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.report-stat-note {
+    color: #899491;
+    font-size: 11px;
+}
+
+/* REPORT GRID */
+
+.reports-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.report-card {
+    background: #fff;
+    border: 1px solid #e7eceb;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.report-card-header {
+    padding: 18px 21px;
+    border-bottom: 1px solid #edf0ef;
+}
+
+.report-card-header h3 {
+    color: #203c3a;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.report-card-header p {
+    color: #899491;
+    font-size: 11px;
+    margin: 0;
+}
+
+.report-card-body {
+    padding: 20px;
+}
+
+/* MONTHLY SALES CHART */
+
+.sales-chart {
+    height: 220px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 12px;
+    padding: 10px 5px 0;
+    border-bottom: 1px solid #edf0ef;
+}
+
+.chart-column {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.chart-bar-area {
+    width: 100%;
+    height: 175px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.chart-bar {
+    width: 55%;
+    min-height: 3px;
+    max-width: 38px;
+    background: #35aeb8;
+    border-radius: 5px 5px 0 0;
+    transition: .2s;
+}
+
+.chart-bar:hover {
+    background: #203c3a;
+}
+
+.chart-month {
+    color: #899491;
+    font-size: 10px;
+    padding-bottom: 9px;
+}
+
+/* PAYMENT SUMMARY */
+
+.payment-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+.payment-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.payment-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #64716d;
+    font-size: 12px;
+}
+
+.payment-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.payment-count {
+    color: #203c3a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.payment-progress {
+    height: 7px;
+    background: #edf1f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.payment-progress span {
+    display: block;
+    height: 100%;
+    background: #35aeb8;
+    border-radius: 10px;
+}
+
+/* TABLE */
+
+.report-table-wrapper {
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.report-table th {
+    background: #f8faf9;
+    color: #899491;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    padding: 13px 17px;
+}
+
+.report-table td {
+    color: #52615d;
+    font-size: 12px;
+    padding: 14px 17px;
+    border-top: 1px solid #edf0ef;
+}
+
+.report-table td strong {
+    color: #203c3a;
+    font-weight: 700;
+}
+
+.report-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.report-badge.succeeded {
+    color: #16845f;
+    background: #e5f7ef;
+}
+
+.report-badge.pending {
+    color: #a87816;
+    background: #fff5df;
+}
+
+.report-badge.failed,
+.report-badge.cancelled {
+    color: #bd5050;
+    background: #fff0f0;
+}
+
+/* EMPTY STATE */
+
+.report-empty {
+    text-align: center;
+    padding: 28px 15px;
+    color: #99a39f;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .report-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    .reports-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .reports-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .report-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .report-stat-value {
+        font-size: 22px;
+    }
+
+    .sales-chart {
+        gap: 5px;
+    }
+
+    .chart-month {
+        font-size: 9px;
+    }
+}
+</style>
+
+
+<div class="reports-page">
+
+    <!-- PAGE HEADER -->
+    <div class="reports-header">
+        <div>
+            <h2>Reports & Analytics</h2>
+            <p>Track your store performance, revenue and orders.</p>
+        </div>
+
+        <select class="reports-period" disabled>
+            <option>Monthly Overview</option>
+        </select>
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+    <div class="report-stats">
+
+        <div class="report-stat-card">
+            <div class="report-stat-label">Total Revenue</div>
+            <div class="report-stat-value">
+                Rs. {{ total_revenue|default:0|floatformat:2 }}
+            </div>
+            <div class="report-stat-note">From successful payments</div>
+        </div>
+
+        <div class="report-stat-card">
+            <div class="report-stat-label">Total Orders</div>
+            <div class="report-stat-value">
+                {{ total_orders|default:0 }}
+            </div>
+            <div class="report-stat-note">All recorded orders</div>
+        </div>
+
+        <div class="report-stat-card">
+            <div class="report-stat-label">Successful Payments</div>
+            <div class="report-stat-value">
+                {{ successful_payments|default:0 }}
+            </div>
+            <div class="report-stat-note">Completed payments</div>
+        </div>
+
+        <div class="report-stat-card">
+            <div class="report-stat-label">Average Order Value</div>
+            <div class="report-stat-value">
+                Rs. {{ average_order_value|default:0|floatformat:2 }}
+            </div>
+            <div class="report-stat-note">Average successful order amount</div>
+        </div>
+
+    </div>
+
+
+    <!-- CHART AND PAYMENT SUMMARY -->
+    <div class="reports-grid">
+
+        <!-- MONTHLY SALES -->
+        <section class="report-card">
+
+            <div class="report-card-header">
+                <h3>Monthly Sales</h3>
+                <p>Revenue generated during each month.</p>
+            </div>
+
+            <div class="report-card-body">
+
+                <div class="sales-chart">
+
+                    {% for month in monthly_sales %}
+                    <div class="chart-column">
+
+                        <div class="chart-bar-area">
+                            <div
+                                class="chart-bar"
+                                style="height: {% widthratio month.revenue max_monthly_revenue 100 %}%;"
+                                title="Rs. {{ month.revenue|floatformat:2 }}">
+                            </div>
+                        </div>
+
+                        <div class="chart-month">
+                            {{ month.month }}
+                        </div>
+
+                    </div>
+                    {% empty %}
+                    <div class="report-empty">
+                        No monthly sales data available yet.
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- PAYMENT SUMMARY -->
+        <section class="report-card">
+
+            <div class="report-card-header">
+                <h3>Payment Overview</h3>
+                <p>Current payment status breakdown.</p>
+            </div>
+
+            <div class="report-card-body">
+
+                <div class="payment-summary">
+
+                    <div>
+                        <div class="payment-row">
+                            <div class="payment-label">
+                                <span class="payment-dot" style="background:#22a879;"></span>
+                                Successful
+                            </div>
+                            <span class="payment-count">
+                                {{ successful_payments|default:0 }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="payment-row">
+                            <div class="payment-label">
+                                <span class="payment-dot" style="background:#e6ad42;"></span>
+                                Pending
+                            </div>
+                            <span class="payment-count">
+                                {{ pending_payments|default:0 }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="payment-row">
+                            <div class="payment-label">
+                                <span class="payment-dot" style="background:#d96a6a;"></span>
+                                Failed
+                            </div>
+                            <span class="payment-count">
+                                {{ failed_payments|default:0 }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="payment-row">
+                            <div class="payment-label">
+                                <span class="payment-dot" style="background:#929b98;"></span>
+                                Cancelled
+                            </div>
+                            <span class="payment-count">
+                                {{ cancelled_payments|default:0 }}
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+
+    <!-- BEST SELLING PRODUCTS -->
+    <section class="report-card" style="margin-bottom:22px;">
+
+        <div class="report-card-header">
+            <h3>Best-Selling Products</h3>
+            <p>Products ranked by the number of units sold.</p>
+        </div>
+
+        <div class="report-table-wrapper">
+
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Units Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in best_selling_products %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.product.product_name }}</strong>
+                        </td>
+                        <td>{{ item.quantity_sold }}</td>
+                        <td>Rs. {{ item.revenue|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="report-empty">
+                            No product sales data available yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </section>
+
+
+    <!-- RECENT ORDERS -->
+    <section class="report-card">
+
+        <div class="report-card-header">
+            <h3>Recent Orders</h3>
+            <p>Latest orders and their payment statuses.</p>
+        </div>
+
+        <div class="report-table-wrapper">
+
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Order Date</th>
+                        <th>Amount</th>
+                        <th>Payment Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td>
+                            <strong>{{ order.user.username }}</strong>
+                        </td>
+
+                        <td>{{ order.created_at|date:"d M Y" }}</td>
+
+                        <td>
+                            Rs. {{ order.amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <span class="report-badge {{ order.status }}">
+                                {{ order.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="report-empty">
+                            No orders available yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

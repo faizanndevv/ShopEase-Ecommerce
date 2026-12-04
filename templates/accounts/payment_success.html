@@ -1,0 +1,221 @@
+
+{% extends "base/base.html" %}
+
+{% block content %}
+
+<style>
+    .payment-success-wrapper {
+        padding: 55px 15px;
+        background: #f7f8fd;
+        min-height: 75vh;
+    }
+
+    .payment-success-card {
+        max-width: 650px;
+        margin: auto;
+        background: #ffffff;
+        border: 1px solid #E4EAF8;
+        border-radius: 14px;
+        padding: 45px 35px;
+        box-shadow: 0 5px 22px rgba(10, 34, 164, 0.06);
+    }
+
+    .success-icon {
+        width: 85px;
+        height: 85px;
+        margin: 0 auto 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e9fbfc;
+        border-radius: 50%;
+        color: #0A22A4;
+        font-size: 42px;
+    }
+
+    .success-title {
+        color: #0A22A4;
+        font-weight: 700;
+    }
+
+    .success-description {
+        color: #687086;
+        line-height: 1.7;
+    }
+
+    .payment-details {
+        background: #f7f8fd;
+        border: 1px solid #E4EAF8;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 28px;
+        text-align: left;
+    }
+
+    .payment-detail-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 10px 0;
+        border-bottom: 1px solid #E4EAF8;
+    }
+
+    .payment-detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        color: #687086;
+    }
+
+    .detail-value {
+        color: #17213b;
+        font-weight: 600;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .paid-status {
+        color: #16834a;
+        font-weight: 700;
+    }
+
+    .btn-receipt {
+        background: #0A22A4;
+        color: #ffffff;
+        border: 1px solid #0A22A4;
+        padding: 12px 22px;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .btn-receipt:hover {
+        background: #081b83;
+        border-color: #081b83;
+        color: #ffffff;
+    }
+
+    .btn-shopping {
+        background: #ffffff;
+        color: #0A22A4;
+        border: 1px solid #0A22A4;
+        padding: 12px 22px;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .btn-shopping:hover {
+        background: #EEF2FF;
+        color: #0A22A4;
+    }
+
+    @media (max-width: 576px) {
+        .payment-success-card {
+            padding: 30px 18px;
+        }
+
+        .payment-detail-row {
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .detail-value {
+            text-align: left;
+        }
+    }
+</style>
+
+<div class="payment-success-wrapper">
+
+    <div class="payment-success-card text-center">
+
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+
+        <h2 class="success-title mb-3">
+            Payment Successful!
+        </h2>
+
+        <p class="success-description">
+            Thank you for shopping with ShopEase.
+            Your payment has been received successfully.
+            Your order is now confirmed.
+        </p>
+
+        {% if payment %}
+
+        <div class="payment-details">
+
+            <h5 class="font-weight-bold mb-3"
+                style="color: #0A22A4;">
+                Payment Details
+            </h5>
+
+            <div class="payment-detail-row">
+                <span class="detail-label">Payment Reference</span>
+                <span class="detail-value">{{ payment.uid }}</span>
+            </div>
+
+            <div class="payment-detail-row">
+                <span class="detail-label">Payment Amount</span>
+                <span class="detail-value">
+                    {{ payment.currency|upper }} {{ payment.amount }}
+                </span>
+            </div>
+
+            <div class="payment-detail-row">
+                <span class="detail-label">Payment Status</span>
+                <span class="paid-status">
+                    {{ payment.status|title }}
+                </span>
+            </div>
+
+            <div class="payment-detail-row">
+                <span class="detail-label">Payment Date</span>
+                <span class="detail-value">
+                    {{ payment.created_at|date:"d M Y, h:i A" }}
+                </span>
+            </div>
+
+            <div class="payment-detail-row">
+                <span class="detail-label">Stripe Payment ID</span>
+                <span class="detail-value">
+                    {{ payment.stripe_payment_intent_id }}
+                </span>
+            </div>
+
+        </div>
+
+        <a href="{% url 'download_receipt' payment.uid %}"
+           class="btn btn-receipt mt-4">
+            <i class="fas fa-file-pdf mr-2"></i>
+            Download PDF Receipt
+        </a>
+
+        {% else %}
+
+        <p class="text-muted mt-3">
+            Payment details are currently unavailable.
+        </p>
+
+        {% endif %}
+
+        <div>
+            <a href="/" class="btn btn-shopping mt-3">
+                <i class="fas fa-shopping-bag mr-2"></i>
+                Continue Shopping
+            </a>
+        </div>
+
+        <p class="text-muted small mt-4 mb-0">
+            Thank you for choosing ShopEase!
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

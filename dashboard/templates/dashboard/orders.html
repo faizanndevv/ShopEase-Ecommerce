@@ -1,0 +1,541 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+
+<style>
+/* ================= ORDERS PAGE ================= */
+
+.orders-page {
+    padding: 10px 0 30px;
+}
+
+.orders-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.orders-header h2 {
+    font-size: 25px;
+    font-weight: 700;
+    color: #203c3a;
+    margin: 0 0 5px;
+}
+
+.orders-header p {
+    color: #84918f;
+    font-size: 13px;
+    margin: 0;
+}
+
+.orders-refresh {
+    background: #203c3a;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 17px;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.orders-refresh:hover {
+    background: #35aeb8;
+    color: white;
+}
+
+/* SUMMARY CARDS */
+
+.order-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.order-stat-card {
+    background: #fff;
+    border: 1px solid #e9eeee;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.order-stat-card span {
+    color: #87928f;
+    font-size: 12px;
+    display: block;
+    margin-bottom: 9px;
+}
+
+.order-stat-card h3 {
+    color: #203c3a;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.stat-success h3 { color: #169b70; }
+.stat-pending h3 { color: #d69a27; }
+.stat-failed h3 { color: #d95757; }
+
+/* ORDER CONTAINER */
+
+.orders-container {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.order-card {
+    background: #fff;
+    border: 1px solid #e7eceb;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.order-card-header {
+    padding: 17px 20px;
+    background: #f8fbfa;
+    border-bottom: 1px solid #e9eeee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.order-number {
+    color: #203c3a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.order-date {
+    color: #899491;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.order-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.status-succeeded {
+    color: #16845f;
+    background: #e5f7ef;
+}
+
+.status-pending {
+    color: #a87513;
+    background: #fff4d9;
+}
+
+.status-failed {
+    color: #c13e3e;
+    background: #fdeaea;
+}
+
+.status-cancelled {
+    color: #687477;
+    background: #edf0f1;
+}
+
+.order-card-body {
+    padding: 20px;
+}
+
+.order-details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.order-section h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #203c3a;
+    margin-bottom: 13px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #edf0ef;
+}
+
+.order-section p {
+    color: #697673;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.order-section strong {
+    color: #354643;
+}
+
+/* PRODUCTS */
+
+.order-products {
+    margin-top: 22px;
+    border-top: 1px solid #edf0ef;
+    padding-top: 18px;
+}
+
+.order-products h4 {
+    font-size: 13px;
+    color: #203c3a;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.order-product-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 11px 0;
+    border-bottom: 1px solid #f0f2f1;
+    font-size: 12px;
+}
+
+.order-product-name {
+    color: #354643;
+    font-weight: 600;
+}
+
+.order-product-meta {
+    color: #899491;
+    margin-top: 4px;
+}
+
+.order-product-price {
+    color: #203c3a;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.order-total {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 18px;
+    margin-top: 18px;
+    color: #65716e;
+    font-size: 13px;
+}
+
+.order-total strong {
+    color: #203c3a;
+    font-size: 19px;
+}
+
+.empty-orders {
+    background: #fff;
+    border: 1px dashed #dce5e2;
+    border-radius: 10px;
+    padding: 55px 20px;
+    text-align: center;
+    color: #899491;
+}
+
+.empty-orders h4 {
+    color: #203c3a;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .order-stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .order-details-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .order-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .order-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .order-card-body {
+        padding: 15px;
+    }
+
+    .order-card-header {
+        padding: 15px;
+    }
+
+    .order-product-row {
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .order-total {
+        justify-content: space-between;
+    }
+}
+</style>
+
+
+<div class="orders-page">
+
+    <!-- PAGE HEADER -->
+    <div class="orders-header">
+        <div>
+            <h2>Orders Management</h2>
+            <p>View and manage all customer orders.</p>
+        </div>
+
+        <a href="{% url 'dashboard_orders' %}" class="orders-refresh">
+            Refresh Orders
+        </a>
+    </div>
+
+
+    <!-- ORDER STATISTICS -->
+    <div class="order-stats">
+
+        <div class="order-stat-card">
+            <span>Total Orders</span>
+            <h3>{{ total_orders }}</h3>
+        </div>
+
+        <div class="order-stat-card stat-success">
+            <span>Successful Orders</span>
+            <h3>{{ successful_orders }}</h3>
+        </div>
+
+        <div class="order-stat-card stat-pending">
+            <span>Pending Orders</span>
+            <h3>{{ pending_orders }}</h3>
+        </div>
+
+        <div class="order-stat-card stat-failed">
+            <span>Failed Orders</span>
+            <h3>{{ failed_orders }}</h3>
+        </div>
+
+        <div class="order-stat-card">
+            <span>Cancelled Orders</span>
+            <h3>{{ cancelled_orders }}</h3>
+        </div>
+
+    </div>
+
+
+    <!-- ORDERS LIST -->
+    <div class="orders-container">
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <!-- ORDER HEADER -->
+            <div class="order-card-header">
+
+                <div>
+                    <div class="order-number">
+                        Order #{{ order.uid }}
+                    </div>
+
+                    <div class="order-date">
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+                    </div>
+                </div>
+
+                <span class="order-status status-{{ order.status }}">
+                    {{ order.get_status_display }}
+                </span>
+
+            </div>
+
+
+            <!-- ORDER INFORMATION -->
+            <div class="order-card-body">
+
+                <div class="order-details-grid">
+
+                    <!-- CUSTOMER -->
+                    <div class="order-section">
+                        <h4>Customer Information</h4>
+
+                        <p>
+                            <strong>Name:</strong>
+                            {{ order.user.get_full_name|default:order.user.username }}
+                        </p>
+
+                        <p>
+                            <strong>Email:</strong>
+                            {{ order.user.email|default:"Not available" }}
+                        </p>
+
+                        <p>
+                            <strong>Username:</strong>
+                            {{ order.user.username }}
+                        </p>
+                    </div>
+
+
+                    <!-- DELIVERY ADDRESS -->
+                    <div class="order-section">
+                        <h4>Delivery Address</h4>
+
+                        {% if order.cart.delivery_full_name %}
+
+                            <p>
+                                <strong>Name:</strong>
+                                {{ order.cart.delivery_full_name }}
+                            </p>
+
+                            <p>
+                                <strong>Phone:</strong>
+                                {{ order.cart.delivery_phone }}
+                            </p>
+
+                            <p>
+                                <strong>Address:</strong>
+                                {{ order.cart.delivery_address_line }}
+                            </p>
+
+                            <p>
+                                <strong>City:</strong>
+                                {{ order.cart.delivery_city }}
+                            </p>
+
+                            <p>
+                                <strong>Province:</strong>
+                                {{ order.cart.delivery_province }}
+                            </p>
+
+                            <p>
+                                <strong>Postal Code:</strong>
+                                {{ order.cart.delivery_postal_code }}
+                            </p>
+
+                            <p>
+                                <strong>Country:</strong>
+                                {{ order.cart.delivery_country }}
+                            </p>
+
+                        {% else %}
+
+                            <p>Delivery address not available.</p>
+
+                        {% endif %}
+                    </div>
+
+
+                    <!-- PAYMENT INFORMATION -->
+                    <div class="order-section">
+                        <h4>Payment Information</h4>
+
+                        <p>
+                            <strong>Payment ID:</strong>
+                            {{ order.uid }}
+                        </p>
+
+                        <p>
+                            <strong>Amount:</strong>
+                            Rs. {{ order.amount }}
+                        </p>
+
+                        <p>
+                            <strong>Currency:</strong>
+                            {{ order.currency|upper }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            {{ order.get_status_display }}
+                        </p>
+
+                        <p>
+                            <strong>Payment Intent:</strong>
+                            {{ order.stripe_payment_intent_id|default:"Not available" }}
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- ORDERED PRODUCTS -->
+                <div class="order-products">
+
+                    <h4>Ordered Products</h4>
+
+                    {% for item in order.cart.cart_items.all %}
+
+                    <div class="order-product-row">
+
+                        <div>
+                            <div class="order-product-name">
+                                {{ item.product.product_name }}
+                            </div>
+
+                            <div class="order-product-meta">
+
+                                Quantity: {{ item.quantity }}
+
+                                {% if item.color_variant %}
+                                    | Color: {{ item.color_variant.color_name }}
+                                {% endif %}
+
+                                {% if item.size_variant %}
+                                    | Size: {{ item.size_variant.size_name }}
+                                {% endif %}
+
+                            </div>
+                        </div>
+
+                        <div class="order-product-price">
+                            Rs. {{ item.get_total_price }}
+                        </div>
+
+                    </div>
+
+                    {% empty %}
+
+                        <p>No products found for this order.</p>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- ORDER TOTAL -->
+                <div class="order-total">
+                    <span>Order Total</span>
+                    <strong>Rs. {{ order.amount }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-orders">
+            <h4>No Orders Found</h4>
+            <p>Customer orders will appear here after checkout.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

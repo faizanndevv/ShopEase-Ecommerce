@@ -1,0 +1,85 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Customers | ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+.management-header {
+    display:flex;justify-content:space-between;
+    align-items:center;margin-bottom:22px;
+}
+.management-header h1 {font-size:23px;}
+.management-header p {font-size:13px;color:#858b94;margin-top:6px;}
+.management-count {
+    background:white;padding:12px 18px;border-radius:9px;
+    font-size:13px;border:1px solid #edf0f3;
+}
+.management-table {
+    width:100%;border-collapse:collapse;min-width:580px;
+}
+.management-table th {
+    text-align:left;color:#858b94;font-size:12px;
+    padding:15px 12px;border-bottom:1px solid #edf0f3;
+}
+.management-table td {
+    padding:16px 12px;font-size:13px;
+    border-bottom:1px solid #edf0f3;
+}
+.management-table tr:last-child td {border:0;}
+.customer-name {font-weight:600;}
+.customer-avatar {
+    width:34px;height:34px;border-radius:50%;
+    background:#e5f6f7;color:#287e83;
+    display:inline-grid;place-items:center;
+    font-weight:700;margin-right:9px;
+}
+.empty-row {text-align:center;color:#858b94;padding:35px!important;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="management-header">
+    <div>
+        <h1>Customers</h1>
+        <p>View registered ShopEase customers.</p>
+    </div>
+    <div class="management-count">
+        Total Customers: <strong>{{ total_customers }}</strong>
+    </div>
+</div>
+
+<div class="content-card">
+    <div class="table-responsive">
+        <table class="management-table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Date Joined</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td class="customer-name">
+                        <span class="customer-avatar">
+                            {{ customer.username|first|upper }}
+                        </span>
+                        {{ customer.get_full_name|default:customer.username }}
+                    </td>
+                    <td>{{ customer.email }}</td>
+                    <td>{{ customer.date_joined|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-row">
+                        No customers found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

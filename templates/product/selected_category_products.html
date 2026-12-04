@@ -1,0 +1,493 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}ShopEase | {{ category.category_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* ================= CATEGORY PAGE ================= */
+.category-page {
+    width: 100%;
+}
+
+/* ================= HEADER ================= */
+.category-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.category-header h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #101b46;
+    margin: 0;
+    padding-left: 10px;
+    border-left: 4px solid #0A22A4;
+    line-height: 1.2;
+}
+
+.category-header small {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #6b7694;
+}
+
+.back-link {
+    color: #0A22A4;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+.back-link:hover {
+    text-decoration: underline !important;
+    color: #0A22A4;
+}
+
+/* ================= PRODUCT GRID ================= */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+}
+
+/* ================= PRODUCT CARDS ================= */
+.home-product-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e3e8f7;
+    border-radius: 12px;
+    padding: 10px;
+    transition: box-shadow .2s ease;
+}
+
+.home-product-card:hover {
+    box-shadow: 0 6px 18px rgba(20, 50, 100, .10);
+}
+
+/* ================= PRODUCT IMAGE ================= */
+.product-image {
+    display: block;
+    height: 170px;
+    background: #f7f8fd;
+    border-radius: 8px;
+    padding: 10px;
+    flex-shrink: 0;
+}
+
+.product-image__inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #aab2c8;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* ================= PRODUCT INFORMATION ================= */
+.product-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding-top: 10px;
+}
+
+.product-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 40px;
+    color: #101b46;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-decoration: none !important;
+}
+
+.product-name:hover {
+    color: #0A22A4;
+}
+
+/* ================= PRODUCT RATING ================= */
+.product-rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 6px;
+    font-size: 12px;
+    color: #6b7694;
+}
+
+.product-rating .stars {
+    color: #f5a623;
+    font-size: 12px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.product-rating strong {
+    color: #101b46;
+    font-weight: 600;
+}
+
+/* ================= PRODUCT PRICE ================= */
+.product-price {
+    color: #0A22A4;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+/* ================= PRODUCT ACTIONS ================= */
+.product-actions {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* CART + BUY NOW HORIZONTAL LAYOUT */
+.product-actions--horizontal {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: space-between;
+    gap: 10px !important;
+    width: 100%;
+}
+
+/* ================= ALL BUTTONS SAME HEIGHT ================= */
+.product-actions .btn-shop {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px;
+
+    width: 100%;
+    height: 35px !important;
+    min-height: 35px !important;
+    max-height: 35px !important;
+
+    box-sizing: border-box !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1 !important;
+
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none !important;
+
+    transition: background .2s ease, color .2s ease;
+}
+
+/* CART AND BUY NOW WIDTH */
+.product-actions--horizontal .btn-shop {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+/* ================= PRIMARY BUTTON ================= */
+.btn-shop--primary {
+    background: #0A22A4;
+    border: 1px solid #0A22A4;
+    color: #ffffff;
+}
+
+.btn-shop--primary:hover {
+    color: #00DDEB;
+}
+
+/* ================= OUTLINE BUTTON ================= */
+.btn-shop--outline {
+    background: #ffffff;
+    border: 1px solid #0A22A4;
+    color: #0A22A4;
+}
+
+.btn-shop--outline:hover {
+    background: #0A22A4;
+    color: #00DDEB;
+}
+
+/* ================= BUTTON FOCUS ================= */
+.btn-shop:focus {
+    outline: 2px solid #00DDEB;
+    outline-offset: 2px;
+}
+
+/* ================= EMPTY PRODUCTS ================= */
+.empty-products {
+    background: #ffffff;
+    border: 1px solid #e3e8f7;
+    border-radius: 12px;
+    padding: 45px 20px;
+    text-align: center;
+    color: #77819a;
+}
+
+.empty-products i {
+    font-size: 40px;
+    color: #0A22A4;
+    margin-bottom: 15px;
+}
+
+.empty-products a {
+    color: #0A22A4;
+    font-weight: 600;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1200px) {
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+
+    .product-image {
+        height: 140px;
+    }
+
+    .category-header h3 {
+        font-size: 18px;
+    }
+
+    .product-price {
+        font-size: 16px;
+    }
+
+    .product-actions--horizontal {
+        gap: 6px !important;
+    }
+
+    .product-actions--horizontal .btn-shop {
+        font-size: 11px;
+        gap: 4px;
+    }
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="category-page">
+
+    <!-- ================= CATEGORY HEADER ================= -->
+    <div class="category-header">
+
+        <h3>
+            {{ category.category_name }}
+
+            <small>
+                {{ products|length }} product{{ products|length|pluralize }}
+            </small>
+        </h3>
+
+        <a href="/" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+            Back to Home
+        </a>
+
+    </div>
+
+
+    {% if products %}
+
+    <!-- ================= PRODUCT GRID ================= -->
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        <article class="home-product-card">
+
+            <!-- PRODUCT IMAGE -->
+            <a href="{% url 'get_product' product.slug %}"
+               class="product-image">
+
+                <div class="product-image__inner">
+
+                    {% if product.product_images.first %}
+
+                        <img src="{{ product.product_images.first.image.url }}"
+                             alt="{{ product.product_name }}"
+                             loading="lazy">
+
+                    {% else %}
+
+                        <i class="fas fa-image fa-3x"></i>
+
+                    {% endif %}
+
+                </div>
+
+            </a>
+
+
+            <!-- PRODUCT INFORMATION -->
+            <div class="product-info">
+
+                <!-- PRODUCT NAME -->
+                <a href="{% url 'get_product' product.slug %}"
+                   class="product-name">
+
+                    {{ product.product_name }}
+
+                </a>
+
+
+                <!-- PRODUCT RATING -->
+                <div class="product-rating" aria-label="Product rating">
+
+                    <span class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </span>
+
+                    {% if product.average_rating %}
+                        <strong>{{ product.average_rating }}</strong>
+                    {% endif %}
+
+                    {% if product.review_count %}
+                        <span>({{ product.review_count }})</span>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- PRODUCT PRICE -->
+                <div class="product-price">
+                    Rs. {{ product.price }}/-
+                </div>
+
+
+                <!-- PRODUCTS WITH VARIANTS -->
+                {% if product.color_variant.exists or product.size_variant.exists %}
+
+                    <div class="product-actions">
+
+                        <a href="{% url 'get_product' product.slug %}"
+                           class="btn-shop btn-shop--primary">
+
+                            <i class="fas fa-sliders-h"></i>
+                            Choose Options
+
+                        </a>
+
+                    </div>
+
+
+                <!-- PRODUCTS WITHOUT VARIANTS -->
+                {% else %}
+
+                    <form method="post"
+                          action="{% url 'add_to_cart' %}"
+                          class="product-actions product-actions--horizontal">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="product_id"
+                               value="{{ product.uid }}">
+
+                        <input type="hidden"
+                               name="quantity"
+                               value="1">
+
+
+                        <!-- ADD TO CART -->
+                        <button type="submit"
+                                name="action"
+                                value="add"
+                                class="btn-shop btn-shop--primary">
+
+                            <i class="fas fa-shopping-cart"></i>
+                            Cart
+
+                        </button>
+
+
+                        <!-- BUY NOW -->
+                        <button type="submit"
+                                name="action"
+                                value="buy_now"
+                                class="btn-shop btn-shop--outline">
+
+                            <i class="fas fa-bolt"></i>
+                            Buy Now
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+
+    {% else %}
+
+    <!-- ================= EMPTY PRODUCTS ================= -->
+    <div class="empty-products">
+
+        <i class="fas fa-box-open"></i>
+
+        <h5>
+            No products in {{ category.category_name }} yet
+        </h5>
+
+        <p>
+            Please check back soon, or
+            <a href="/">continue shopping</a>.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

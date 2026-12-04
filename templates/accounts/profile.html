@@ -1,0 +1,913 @@
+
+{% extends "base/base.html" %}
+{% block title %}My Profile | ShopEase{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   SHOP EASE - MY PROFILE PAGE
+========================================= */
+
+.profile-section {
+    padding: 28px 0 50px;
+    background: #f4f6fc;
+    min-height: 85vh;
+}
+
+.profile-main {
+    width: 100%;
+    min-width: 0;
+}
+
+.profile-heading {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e2e7f1;
+    text-align: center;
+}
+
+.profile-heading h2 {
+    color: #101b46;
+    font-size: 29px;
+    font-weight: 750;
+    margin-bottom: 7px;
+    letter-spacing: -.6px;
+}
+
+.profile-heading p {
+    color: #64708d;
+    font-size: 15px;
+    margin: 0;
+}
+
+/* =========================================
+   PROFILE HERO CARD
+========================================= */
+
+.profile-hero-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid #e2e7f1;
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 18px rgba(16, 27, 70, .045);
+}
+
+.profile-cover {
+    height: 155px;
+    background:
+        radial-gradient(ellipse at 85% 130%, rgba(0,221,235,.22) 0%, transparent 45%),
+        linear-gradient(115deg, #0A22A4 0%, #0861ed 65%, #1682ec 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-cover::before {
+    content: "";
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.055);
+    top: -310px;
+    left: 30%;
+}
+
+.profile-cover::after {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.045);
+    bottom: -245px;
+    right: 8%;
+}
+
+.profile-hero-body {
+    position: relative;
+    padding: 0 34px 27px;
+}
+
+.profile-identity {
+    text-align: center;
+    margin-top: -82px;
+    position: relative;
+    z-index: 2;
+}
+
+.profile-avatar {
+    width: 158px;
+    height: 158px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 6px solid #fff;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(16, 27, 70, .12);
+}
+
+.profile-default-avatar {
+    width: 158px;
+    height: 158px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 6px solid #fff;
+    background: #0861ed;
+    color: #fff;
+    font-size: 68px;
+    box-shadow: 0 4px 15px rgba(16, 27, 70, .12);
+}
+
+.profile-user-name {
+    color: #101b46;
+    font-size: 27px;
+    font-weight: 750;
+    margin: 12px 0 5px;
+    word-break: break-word;
+}
+
+.profile-email {
+    color: #64708d;
+    font-size: 15px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 15px;
+    border-radius: 25px;
+    background: #e5f8ef;
+    border: 1px solid #b9e9d0;
+    color: #147b50;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.unverified-badge {
+    background: #fff5df;
+    border-color: #f5d99b;
+    color: #9b6800;
+}
+
+.profile-edit-top {
+    position: absolute;
+    top: 23px;
+    right: 27px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 19px;
+    background: #16A34A;
+    border: 1px solid #16A34A;
+    color: #fff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none !important;
+    transition: .2s ease;
+}
+
+.profile-edit-top:hover {
+    background: #00DDEB;
+    border-color: #00DDEB;
+    color: #0A22A4;
+    transform: translateY(-2px);
+}
+
+.profile-hero-divider {
+    border: 0;
+    border-top: 1px solid #e8ebf2;
+    margin: 22px 0 21px;
+}
+
+/* =========================================
+   PERSONAL DETAILS
+========================================= */
+
+.profile-details {
+    padding: 0 4px;
+}
+
+.profile-details-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #101b46;
+    font-size: 20px;
+    font-weight: 750;
+    margin-bottom: 17px;
+}
+
+.profile-details-heading i {
+    color: #0861ed;
+    font-size: 21px;
+}
+
+.profile-detail-row {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: center;
+    gap: 15px;
+    padding: 12px 3px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.profile-detail-row:last-child {
+    border-bottom: none;
+}
+
+.profile-detail-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #64708d;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.profile-detail-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf3ff;
+    color: #0861ed;
+    border-radius: 50%;
+    font-size: 14px;
+}
+
+.profile-detail-value {
+    color: #101b46;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   VERIFICATION BANNER
+========================================= */
+
+.verification-banner {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 21px 24px;
+    background: #eaf1ff;
+    border: 1px solid #d3e0ff;
+    border-radius: 13px;
+    margin-bottom: 24px;
+}
+
+.verification-icon {
+    width: 47px;
+    height: 47px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border-radius: 50%;
+    color: #0861ed;
+    font-size: 21px;
+}
+
+.verification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.verification-content h5 {
+    color: #0A22A4;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.verification-content p {
+    color: #64708d;
+    font-size: 13px;
+    margin: 0;
+}
+
+.orders-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    background: #0A22A4;
+    color: #fff !important;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: .2s;
+}
+
+.orders-btn:hover {
+    background: #0861ed;
+}
+
+/* =========================================
+   EDIT PROFILE FORM
+========================================= */
+
+.edit-form-card {
+    background: #fff;
+    border: 1px solid #e2e7f1;
+    border-radius: 13px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 18px rgba(16, 27, 70, .035);
+    scroll-margin-top: 25px;
+}
+
+.edit-form-card[open] {
+    border-color: #b9cdf8;
+}
+
+.edit-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 19px 23px;
+    background: #fff;
+    color: #101b46;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.edit-form-heading::-webkit-details-marker {
+    display: none;
+}
+
+.edit-form-heading i {
+    color: #0861ed;
+}
+
+.edit-form-heading::after {
+    content: "\f107";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-left: auto;
+    color: #64708d;
+    transition: transform .2s;
+}
+
+.edit-form-card[open] .edit-form-heading::after {
+    transform: rotate(180deg);
+}
+
+.edit-form-body {
+    padding: 25px;
+    border-top: 1px solid #edf0f5;
+}
+
+.profile-form-group {
+    margin-bottom: 20px;
+}
+
+.profile-form-group label {
+    display: block;
+    color: #35415f;
+    font-size: 14px;
+    font-weight: 650;
+    margin-bottom: 8px;
+}
+
+.profile-form-control {
+    width: 100%;
+    height: 46px;
+    padding: 10px 13px;
+    border: 1px solid #d9dfeb;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #101b46;
+    background: #fff;
+    transition: .2s;
+}
+
+.profile-form-control:focus {
+    outline: none;
+    border-color: #0861ed;
+    box-shadow: 0 0 0 3px rgba(8,97,237,.09);
+}
+
+.profile-form-control[readonly] {
+    background: #f1f3f7;
+    cursor: not-allowed;
+}
+
+.profile-file-input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d9dfeb;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.profile-help-text {
+    display: block;
+    color: #8992a8;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.profile-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 19px;
+    border-top: 1px solid #edf0f5;
+}
+
+.profile-save-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: #0861ed;
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.profile-save-btn:hover {
+    background: #0A22A4;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 767px) {
+
+    .profile-section {
+        padding: 20px 0 35px;
+    }
+
+    .profile-heading h2 {
+        font-size: 25px;
+    }
+
+    .profile-cover {
+        height: 125px;
+    }
+
+    .profile-hero-body {
+        padding: 0 20px 22px;
+    }
+
+    .profile-identity {
+        margin-top: -70px;
+    }
+
+    .profile-avatar,
+    .profile-default-avatar {
+        width: 135px;
+        height: 135px;
+    }
+
+    .profile-default-avatar {
+        font-size: 58px;
+    }
+
+    .profile-user-name {
+        font-size: 23px;
+    }
+
+    .profile-edit-top {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin-top: 18px;
+        display: flex;
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .profile-detail-row {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 13px 2px;
+    }
+
+    .profile-detail-value {
+        padding-left: 46px;
+    }
+
+    .verification-banner {
+        flex-wrap: wrap;
+        padding: 18px;
+    }
+
+    .orders-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .profile-heading h2 {
+        font-size: 23px;
+    }
+
+    .profile-heading p {
+        font-size: 13px;
+    }
+
+    .profile-hero-body {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .profile-details-heading {
+        font-size: 18px;
+    }
+
+    .profile-email {
+        font-size: 13px;
+    }
+
+    .edit-form-body {
+        padding: 18px;
+    }
+
+    .edit-form-heading {
+        padding: 17px;
+        font-size: 15px;
+    }
+
+    .profile-form-footer {
+        justify-content: stretch;
+    }
+
+    .profile-save-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+
+<section class="profile-section">
+
+    <div class="container-fluid px-0">
+
+        <main class="profile-main">
+
+            <!-- PAGE HEADING -->
+
+            <div class="profile-heading">
+                <h2>My Profile</h2>
+                <p>Manage your account information and personal details.</p>
+            </div>
+
+
+            <!-- =================================
+                 PROFILE HERO & PERSONAL DETAILS
+            ================================== -->
+
+            <div class="profile-hero-card">
+
+                <!-- BLUE COVER -->
+
+                <div class="profile-cover"></div>
+
+                <div class="profile-hero-body">
+
+                    <!-- EDIT PROFILE BUTTON -->
+
+                    <a href="#profile-edit"
+                       class="profile-edit-top"
+                       onclick="document.getElementById('profile-edit').open = true;">
+                        <i class="fas fa-pencil-alt"></i>
+                        Edit Profile
+                    </a>
+
+
+                    <!-- PROFILE IDENTITY -->
+
+                    <div class="profile-identity">
+
+                        {% if profile.profile_image %}
+
+                            <img src="{{ profile.profile_image.url }}"
+                                 alt="Profile Picture"
+                                 class="profile-avatar">
+
+                        {% else %}
+
+                            <div class="profile-default-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+
+                        {% endif %}
+
+
+                        <h3 class="profile-user-name">
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </h3>
+
+                        <div class="profile-email">
+                            {{ request.user.email }}
+                        </div>
+
+
+                        {% if profile.is_email_verified %}
+
+                            <div class="verified-badge">
+                                <i class="fas fa-check-circle"></i>
+                                Verified Account
+                            </div>
+
+                        {% else %}
+
+                            <div class="verified-badge unverified-badge">
+                                <i class="fas fa-exclamation-circle"></i>
+                                Email Not Verified
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <hr class="profile-hero-divider">
+
+
+                    <!-- PERSONAL DETAILS -->
+
+                    <div class="profile-details">
+
+                        <h4 class="profile-details-heading">
+                            <i class="fas fa-user"></i>
+                            Personal Details
+                        </h4>
+
+
+                        <!-- FULL NAME -->
+
+                        <div class="profile-detail-row">
+
+                            <div class="profile-detail-label">
+                                <span class="profile-detail-icon">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                Full Name
+                            </div>
+
+                            <div class="profile-detail-value">
+                                {{ request.user.get_full_name|default:request.user.username }}
+                            </div>
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+
+                        <div class="profile-detail-row">
+
+                            <div class="profile-detail-label">
+                                <span class="profile-detail-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </span>
+                                Email Address
+                            </div>
+
+                            <div class="profile-detail-value">
+                                {{ request.user.email }}
+                            </div>
+
+                        </div>
+
+
+                        <!-- MEMBER SINCE -->
+
+                        <div class="profile-detail-row">
+
+                            <div class="profile-detail-label">
+                                <span class="profile-detail-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </span>
+                                Member Since
+                            </div>
+
+                            <div class="profile-detail-value">
+                                {{ request.user.date_joined|date:"M d, Y" }}
+                            </div>
+
+                        </div>
+
+
+                        <!-- ACCOUNT STATUS -->
+
+                        <div class="profile-detail-row">
+
+                            <div class="profile-detail-label">
+                                <span class="profile-detail-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </span>
+                                Account Status
+                            </div>
+
+                            <div class="profile-detail-value">
+
+                                {% if profile.is_email_verified %}
+
+                                    <span class="verified-badge">
+                                        <i class="fas fa-check-circle"></i>
+                                        Verified
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="verified-badge unverified-badge">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        Not Verified
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 EMAIL VERIFICATION BANNER
+            ================================== -->
+
+            <div class="verification-banner">
+
+                <div class="verification-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+
+                <div class="verification-content">
+
+                    {% if profile.is_email_verified %}
+
+                        <h5>Your account is verified!</h5>
+                        <p>You have successfully verified your email address.</p>
+
+                    {% else %}
+
+                        <h5>Your account is not verified!</h5>
+                        <p>Please verify your email address to secure your account.</p>
+
+                    {% endif %}
+
+                </div>
+
+                <a href="#" class="orders-btn">
+                    View Orders
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+
+            </div>
+
+
+            <!-- =================================
+                 EDIT PROFILE FORM
+            ================================== -->
+
+            <details class="edit-form-card" id="profile-edit">
+
+                <summary class="edit-form-heading">
+                    <i class="fas fa-user-edit"></i>
+                    Edit Your Profile
+                </summary>
+
+                <div class="edit-form-body">
+
+                    <form method="POST" enctype="multipart/form-data">
+
+                        {% csrf_token %}
+
+
+                        <!-- FIRST NAME -->
+
+                        <div class="profile-form-group">
+
+                            <label for="first_name">
+                                First Name
+                            </label>
+
+                            <input type="text"
+                                   name="first_name"
+                                   id="first_name"
+                                   class="profile-form-control"
+                                   value="{{ request.user.first_name }}"
+                                   placeholder="Enter your first name"
+                                   required>
+
+                        </div>
+
+
+                        <!-- LAST NAME -->
+
+                        <div class="profile-form-group">
+
+                            <label for="last_name">
+                                Last Name
+                            </label>
+
+                            <input type="text"
+                                   name="last_name"
+                                   id="last_name"
+                                   class="profile-form-control"
+                                   value="{{ request.user.last_name }}"
+                                   placeholder="Enter your last name">
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+
+                        <div class="profile-form-group">
+
+                            <label for="email">
+                                Email Address
+                            </label>
+
+                            <input type="email"
+                                   id="email"
+                                   class="profile-form-control"
+                                   value="{{ request.user.email }}"
+                                   readonly>
+
+                            <small class="profile-help-text">
+                                Your registered email address cannot be changed here.
+                            </small>
+
+                        </div>
+
+
+                        <!-- PROFILE IMAGE -->
+
+                        <div class="profile-form-group">
+
+                            <label for="profile_image">
+                                Profile Picture
+                            </label>
+
+                            <input type="file"
+                                   name="profile_image"
+                                   id="profile_image"
+                                   class="profile-file-input"
+                                   accept="image/*">
+
+                            <small class="profile-help-text">
+                                Upload a new image to update your profile picture.
+                            </small>
+
+                        </div>
+
+
+                        <!-- SAVE BUTTON -->
+
+                        <div class="profile-form-footer">
+
+                            <button type="submit" class="profile-save-btn">
+                                <i class="fas fa-save"></i>
+                                Save Changes
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </details>
+
+        </main>
+
+    </div>
+
+</section>
+
+{% endblock %}

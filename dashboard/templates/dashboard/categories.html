@@ -1,0 +1,71 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Categories | ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+.management-header {
+    display:flex;justify-content:space-between;
+    align-items:center;margin-bottom:22px;
+}
+.management-header h1 {font-size:23px;}
+.management-header p {font-size:13px;color:#858b94;margin-top:6px;}
+.management-count {
+    background:white;padding:12px 18px;border-radius:9px;
+    font-size:13px;border:1px solid #edf0f3;
+}
+.category-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;
+}
+.category-card {
+    background:white;border:1px solid #edf0f3;
+    border-radius:12px;padding:18px;
+}
+.category-image {
+    width:100%;height:145px;object-fit:contain;
+    background:#f5f7f8;border-radius:9px;margin-bottom:15px;
+}
+.category-card h3 {font-size:15px;margin-bottom:7px;}
+.category-card p {font-size:12px;color:#858b94;}
+@media(max-width:800px) {
+    .category-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:500px) {
+    .category-grid {grid-template-columns:1fr;}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="management-header">
+    <div>
+        <h1>Categories</h1>
+        <p>Manage your product categories.</p>
+    </div>
+    <div class="management-count">
+        Total Categories: <strong>{{ total_categories }}</strong>
+    </div>
+</div>
+
+<div class="category-grid">
+    {% for category in categories %}
+    <div class="category-card">
+        {% if category.category_image %}
+            <img src="{{ category.category_image.url }}"
+                 class="category-image"
+                 alt="{{ category.category_name }}">
+        {% else %}
+            <div class="category-image"></div>
+        {% endif %}
+
+        <h3>{{ category.category_name }}</h3>
+        <p>Slug: {{ category.slug }}</p>
+    </div>
+    {% empty %}
+    <div class="content-card">No categories found.</div>
+    {% endfor %}
+</div>
+{% endblock %}

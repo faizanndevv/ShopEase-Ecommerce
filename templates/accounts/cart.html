@@ -1,0 +1,161 @@
+
+{% extends "base/base.html" %}
+
+{% block content %}
+
+<style>
+    .cart-section { padding: 60px 0; background: #f8f9fa; min-height: 70vh; }
+    .cart-title { font-size: 28px; font-weight: 700; color: #212529; margin-bottom: 30px; }
+    .cart-card { background: #fff; border: 1px solid #e9ecef; border-radius: 8px; padding: 22px; margin-bottom: 20px; }
+    .cart-product { display: flex; align-items: center; gap: 18px; }
+    .cart-product img { width: 100px; height: 110px; object-fit: contain; border: 1px solid #eee; border-radius: 6px; padding: 5px; }
+    .cart-product h6 { font-weight: 600; color: #212529; margin-bottom: 8px; }
+    .cart-product p { color: #777; font-size: 14px; margin-bottom: 5px; }
+    .cart-price { font-weight: 600; color: #212529; }
+    .cart-summary { background: #fff; border: 1px solid #e9ecef; border-radius: 8px; padding: 25px; }
+    .cart-summary h5 { font-weight: 700; margin-bottom: 22px; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; color: #555; font-size: 15px; }
+    .summary-total { border-top: 1px solid #eee; padding-top: 18px; margin-top: 18px; font-size: 19px; font-weight: 700; color: #212529; }
+    .coupon-input { border-radius: 5px; padding: 11px; }
+    .checkout-btn { width: 100%; padding: 13px; font-weight: 600; border-radius: 5px; }
+    .empty-cart { background: #fff; padding: 60px 20px; text-align: center; border-radius: 8px; border: 1px solid #eee; }
+    .empty-cart h4 { font-weight: 700; margin-bottom: 12px; }
+    .empty-cart p { color: #777; }
+    .remove-cart-btn { font-size: 13px; padding: 4px 10px; }
+</style>
+
+<section class="cart-section">
+    <div class="container">
+
+        <h2 class="cart-title">Shopping Cart</h2>
+
+        <!-- MESSAGES -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if cart_items %}
+        <div class="row">
+
+            <!-- CART PRODUCTS -->
+            <div class="col-lg-8">
+                {% for item in cart_items %}
+                <div class="cart-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <div class="cart-product">
+                                {% with product_image=item.product.product_images.first %}
+                                    {% if product_image %}
+                                        <img src="{{ product_image.image.url }}" alt="{{ item.product.product_name }}">
+                                    {% else %}
+                                        <div class="text-muted">No Image</div>
+                                    {% endif %}
+                                {% endwith %}
+
+                                <div>
+                                    <h6>{{ item.product.product_name }}</h6>
+                                    <p>Price: Rs. {{ item.product.price }}</p>
+                                    {% if item.color_variant %}<p>Color: {{ item.color_variant }}</p>{% endif %}
+                                    {% if item.size_variant %}<p>Size: {{ item.size_variant }}</p>{% endif %}
+                                    <p>Quantity: {{ item.quantity }}</p>
+
+                                    <!-- REMOVE CART ITEM -->
+                                    <form method="POST" action="{% url 'remove_cart_item' item.uid %}" onsubmit="return confirm('Are you sure you want to remove this product?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger remove-cart-btn">Remove</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5 text-md-right text-md-end mt-3 mt-md-0">
+                            <p class="text-muted mb-1">Subtotal</p>
+                            <h5 class="cart-price">Rs. {{ item.get_total_price }}</h5>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <a href="/" class="btn btn-outline-dark mt-2">Continue Shopping</a>
+            </div>
+
+            <!-- CART SUMMARY -->
+            <div class="col-lg-4">
+                <div class="cart-summary">
+                    <h5>Order Summary</h5>
+                    <h6 class="mb-3">Apply Coupon</h6>
+
+                    {% if cart.coupon %}
+                        <div class="alert alert-success">
+                            <strong>{{ cart.coupon.coupon_code }}</strong>
+                            <p class="mb-2">Discount: Rs. {{ cart.coupon.discount_price }}</p>
+                            <form method="POST" action="{% url 'remove_coupon' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove Coupon</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <form method="POST" action="{% url 'apply_coupon' %}">
+                            {% csrf_token %}
+                            <div class="input-group mb-4">
+                                <input type="text" name="coupon_code" class="form-control coupon-input" placeholder="Enter coupon code" required>
+                                <div class="input-group-append"><button type="submit" class="btn btn-dark">Apply</button></div>
+                            </div>
+                        </form>
+                    {% endif %}
+
+                    <hr>
+
+                    <!-- TOTAL -->
+                    <div class="summary-row">
+                        <span>Cart Items</span>
+                        <span>{{ cart_items.count }}</span>
+                    </div>
+
+                    {% if cart.coupon %}
+                        <div class="summary-row">
+                            <span>Coupon Discount</span>
+                            <span class="text-success">- Rs. {{ cart.coupon.discount_price }}</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="summary-row summary-total">
+                        <span>Total</span>
+                        <span>Rs. {{ total }}</span>
+                    </div>
+
+                    <!-- DELIVERY ADDRESS BEFORE STRIPE CHECKOUT -->
+<form method="POST" action="{% url 'address' %}">
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-dark checkout-btn mt-3">
+        <i class="fas fa-lock mr-2"></i>
+        Proceed to Payment
+    </button>
+</form>
+
+<p class="text-muted text-center mt-3 mb-0" style="font-size: 12px;">
+    Secure payment powered by Stripe
+</p>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- EMPTY CART -->
+        <div class="empty-cart">
+            <h4>Your Cart is Empty!</h4>
+            <p>You haven't added any products to your cart yet.</p>
+            <a href="/" class="btn btn-dark mt-3">Continue Shopping</a>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

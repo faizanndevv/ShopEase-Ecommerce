@@ -1,0 +1,464 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Dashboard | ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+/* DASHBOARD */
+.dashboard-welcome {
+    margin-bottom: 25px;
+}
+
+.dashboard-welcome h1 {
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.dashboard-welcome p {
+    color: #858b94;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+/* STATISTICS */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: #fff;
+    border-radius: 13px;
+    padding: 27px 22px;
+    text-align: center;
+    border: 1px solid #edf0f3;
+    min-height: 145px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.stat-card p {
+    color: #353b42;
+    font-size: 14px;
+    margin-bottom: 14px;
+}
+
+.stat-card h2 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #20252b;
+}
+
+/* MAIN GRID */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 18px;
+    align-items: start;
+}
+
+.left-column,
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.panel {
+    background: #fff;
+    border-radius: 15px;
+    padding: 22px;
+    border: 1px solid #edf0f3;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.panel-header h3 {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.panel-link {
+    color: #278e94;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* SALES CHART */
+.chart-panel {
+    min-height: 300px;
+}
+
+.chart-placeholder {
+    height: 210px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    background: #fafcfc;
+    color: #858b94;
+    text-align: center;
+    padding: 20px;
+}
+
+.chart-placeholder span {
+    font-size: 30px;
+    color: #35c5d0;
+    margin-bottom: 12px;
+}
+
+.chart-placeholder p {
+    font-size: 13px;
+}
+
+.chart-placeholder small {
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+/* POPULAR PRODUCTS */
+.product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+.product-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.product-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: #edf2f4;
+    display: grid;
+    place-items: center;
+    color: #284b49;
+    font-size: 19px;
+}
+
+.product-info {
+    min-width: 0;
+}
+
+.product-info strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.product-info small {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: #858b94;
+}
+
+/* RECENT ORDERS */
+.orders-panel {
+    overflow: hidden;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 490px;
+}
+
+.orders-table th {
+    text-align: left;
+    color: #626a73;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 13px 8px;
+    border-bottom: 1px solid #e9edf0;
+}
+
+.orders-table td {
+    font-size: 12px;
+    padding: 15px 8px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.orders-table tr:last-child td {
+    border-bottom: none;
+}
+
+.empty-orders {
+    text-align: center;
+    padding: 35px 10px;
+    color: #858b94;
+    font-size: 13px;
+}
+
+/* STATUS */
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    background: #e5f6f7;
+    color: #287e83;
+}
+
+/* SECONDARY PANEL */
+.activity-panel h3 {
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 17px;
+    font-size: 12px;
+}
+
+.activity-item:last-child {
+    margin-bottom: 0;
+}
+
+.activity-name {
+    color: #515962;
+}
+
+/* RESPONSIVE */
+@media(max-width: 1100px) {
+    .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr) 230px;
+    }
+}
+
+@media(max-width: 850px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .right-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat-card {
+        min-height: 110px;
+        padding: 18px;
+    }
+
+    .stat-card h2 {
+        font-size: 26px;
+    }
+
+    .right-column {
+        display: flex;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- WELCOME -->
+<div class="dashboard-welcome">
+    <h1>Dashboard Overview</h1>
+    <p>Welcome back, {{ request.user.username }}. Here's your store overview.</p>
+</div>
+
+
+<!-- STATISTICS -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <p>Total Products</p>
+        <h2>{{ total_products|default:"0" }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Total Categories</p>
+        <h2>{{ total_categories|default:"0" }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Total Customers</p>
+        <h2>{{ total_customers|default:"0" }}</h2>
+    </div>
+
+</div>
+
+
+<!-- DASHBOARD CONTENT -->
+<div class="dashboard-grid">
+
+    <div class="left-column">
+
+        <!-- SALES ANALYTICS -->
+        <div class="panel chart-panel">
+
+            <div class="panel-header">
+                <h3>Sales Analytics</h3>
+                <span class="status">Overview</span>
+            </div>
+
+            <div class="chart-placeholder">
+                <span>⌁</span>
+                <p>Sales analytics will appear here</p>
+                <small>Connect your order and payment records to display real sales data.</small>
+            </div>
+
+        </div>
+
+
+        <!-- RECENT ORDERS -->
+        <div class="panel orders-panel">
+
+            <div class="panel-header">
+                <h3>Recent Orders</h3>
+                <a href="{% url 'dashboard_orders' %}" class="panel-link">
+                    View All
+                </a>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="orders-table">
+
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td colspan="4" class="empty-orders">
+                                Order records will appear here once connected.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="right-column">
+
+        <!-- POPULAR PRODUCTS -->
+        <div class="panel">
+
+            <div class="panel-header">
+                <h3>Store Overview</h3>
+            </div>
+
+            <div class="product-list">
+
+                <div class="product-item">
+                    <div class="product-icon">▣</div>
+                    <div class="product-info">
+                        <strong>Total Products</strong>
+                        <small>{{ total_products|default:"0" }} products listed</small>
+                    </div>
+                </div>
+
+                <div class="product-item">
+                    <div class="product-icon">▤</div>
+                    <div class="product-info">
+                        <strong>Categories</strong>
+                        <small>{{ total_categories|default:"0" }} categories created</small>
+                    </div>
+                </div>
+
+                <div class="product-item">
+                    <div class="product-icon">♙</div>
+                    <div class="product-info">
+                        <strong>Customers</strong>
+                        <small>{{ total_customers|default:"0" }} registered accounts</small>
+                    </div>
+                </div>
+
+                <div class="product-item">
+                    <div class="product-icon">▧</div>
+                    <div class="product-info">
+                        <strong>Unpaid Carts</strong>
+                        <small>{{ active_carts|default:"0" }} unpaid carts</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- QUICK LINKS -->
+        <div class="panel activity-panel">
+
+            <h3>Quick Access</h3>
+
+            <div class="activity-item">
+                <span class="activity-name">Manage Products</span>
+                <a href="{% url 'dashboard_products' %}" class="panel-link">Open</a>
+            </div>
+
+            <div class="activity-item">
+                <span class="activity-name">Manage Categories</span>
+                <a href="{% url 'dashboard_categories' %}" class="panel-link">Open</a>
+            </div>
+
+            <div class="activity-item">
+                <span class="activity-name">View Customers</span>
+                <a href="{% url 'dashboard_customers' %}" class="panel-link">Open</a>
+            </div>
+
+            <div class="activity-item">
+                <span class="activity-name">View Payments</span>
+                <a href="{% url 'dashboard_payments' %}" class="panel-link">Open</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

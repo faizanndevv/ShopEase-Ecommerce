@@ -1,0 +1,189 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Addresses | ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+.address-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.address-heading h1 {
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.address-heading p {
+    color: #858b94;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.address-count {
+    background: #e5f6f7;
+    color: #287e83;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.address-card {
+    background: #fff;
+    border: 1px solid #edf0f3;
+    border-radius: 13px;
+    padding: 20px;
+}
+
+.address-table-wrap {
+    overflow-x: auto;
+}
+
+.address-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.address-table th {
+    text-align: left;
+    padding: 14px 12px;
+    font-size: 11px;
+    color: #858b94;
+    font-weight: 600;
+    border-bottom: 1px solid #edf0f3;
+    white-space: nowrap;
+}
+
+.address-table td {
+    padding: 16px 12px;
+    font-size: 12px;
+    color: #424a52;
+    border-bottom: 1px solid #edf0f3;
+    vertical-align: top;
+}
+
+.address-table tr:last-child td {
+    border-bottom: none;
+}
+
+.address-name {
+    font-weight: 600;
+    color: #20252b;
+}
+
+.address-user {
+    color: #287e83;
+    font-weight: 600;
+}
+
+.address-location {
+    line-height: 1.7;
+    min-width: 190px;
+}
+
+.empty-addresses {
+    text-align: center;
+    padding: 45px 15px !important;
+    color: #858b94 !important;
+}
+
+@media(max-width: 600px) {
+    .address-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .address-card {
+        padding: 14px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="address-heading">
+    <div>
+        <h1>Customer Addresses</h1>
+        <p>View delivery addresses saved by your customers.</p>
+    </div>
+
+    <div class="address-count">
+        {{ total_addresses }} Saved Addresses
+    </div>
+</div>
+
+
+<div class="address-card">
+
+    <div class="address-table-wrap">
+
+        <table class="address-table">
+
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Full Name</th>
+                    <th>Phone</th>
+                    <th>Delivery Address</th>
+                    <th>Postal Code</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for address in addresses %}
+
+                <tr>
+                    <td>
+                        <span class="address-user">
+                            {{ address.user.username }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="address-name">
+                            {{ address.full_name }}
+                        </span>
+                    </td>
+
+                    <td>{{ address.phone_number }}</td>
+
+                    <td>
+                        <div class="address-location">
+                            {{ address.address_line }}<br>
+                            {{ address.city }}, {{ address.province }}<br>
+                            {{ address.country }}
+                        </div>
+                    </td>
+
+                    <td>{{ address.postal_code }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5" class="empty-addresses">
+                        No saved addresses found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

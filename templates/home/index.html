@@ -1,0 +1,631 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}ShopEase | Home{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* ================= HOME PAGE ================= */
+.home-page {
+    width: 100%;
+}
+
+.home-section {
+    margin-bottom: 32px;
+}
+
+/* ================= CATEGORY CARDS ================= */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 30px;
+}
+
+.category-card {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid #e3e8f7;
+    border-radius: 12px;
+    padding: 10px;
+    text-decoration: none !important;
+    color: #101b46;
+    transition: box-shadow .2s ease, border-color .2s ease;
+}
+
+.category-card:hover {
+    border-color: #0A22A4;
+    box-shadow: 0 6px 18px rgba(10, 34, 164, .12);
+    color: #101b46;
+}
+
+.category-card__image {
+    height: 150px;
+    border-radius: 8px;
+    background: #eef2ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.category-card__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+    transition: transform .25s ease;
+}
+
+.category-card:hover .category-card__image img {
+    transform: scale(1.04);
+}
+
+.category-card__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: #f5f7ff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.category-card__label i {
+    color: #0A22A4;
+    font-size: 16px;
+}
+
+/* ================= SECTION HEADER ================= */
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.section-heading h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #101b46;
+    margin: 0;
+    padding-left: 10px;
+    border-left: 4px solid #0A22A4;
+    line-height: 1.2;
+}
+
+.view-all-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #0A22A4;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.view-all-btn:hover {
+    text-decoration: underline;
+}
+
+.view-all-btn:focus {
+    outline: 2px solid #00DDEB;
+    outline-offset: 3px;
+}
+
+/* ================= PRODUCT GRID ================= */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+}
+
+.product-grid .is-extra {
+    display: none;
+}
+
+.product-grid.show-all .is-extra {
+    display: flex;
+}
+
+/* ================= PRODUCT CARDS ================= */
+.home-product-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e3e8f7;
+    border-radius: 12px;
+    padding: 10px;
+    transition: box-shadow .2s ease;
+}
+
+.home-product-card:hover {
+    box-shadow: 0 6px 18px rgba(20, 50, 100, .10);
+}
+
+/* ================= PRODUCT IMAGE ================= */
+.product-image {
+    display: block;
+    height: 170px;
+    background: #f7f8fd;
+    border-radius: 8px;
+    padding: 10px;
+    flex-shrink: 0;
+}
+
+.product-image__inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #aab2c8;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* ================= PRODUCT INFORMATION ================= */
+.product-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding-top: 10px;
+}
+
+.product-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 40px;
+    color: #101b46;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-decoration: none !important;
+}
+
+.product-name:hover {
+    color: #0A22A4;
+}
+
+/* ================= PRODUCT RATING ================= */
+.product-rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 6px;
+    font-size: 12px;
+    color: #6b7694;
+}
+
+.product-rating .stars {
+    color: #f5a623;
+    font-size: 12px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.product-rating strong {
+    color: #101b46;
+    font-weight: 600;
+}
+
+/* ================= PRODUCT PRICE ================= */
+.product-price {
+    color: #0A22A4;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+/* ================= PRODUCT ACTIONS ================= */
+.product-actions {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* CART + BUY NOW HORIZONTAL LAYOUT */
+.product-actions--horizontal {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: space-between;
+    gap: 10px !important;
+    width: 100%;
+}
+
+
+
+/* ================= ALL BUTTONS SAME HEIGHT ================= */
+.product-actions .btn-shop {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px;
+
+    width: 100%;
+    height: 35px !important;
+    min-height: 35px !important;
+    max-height: 35px !important;
+
+    box-sizing: border-box !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1 !important;
+
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none !important;
+
+    transition: background .2s ease, color .2s ease;
+}
+
+/* CART AND BUY NOW WIDTH */
+.product-actions--horizontal .btn-shop {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+/* PRIMARY BUTTON */
+.btn-shop--primary {
+    background: #0A22A4;
+    border: 1px solid #0A22A4;
+    color: #ffffff;
+}
+
+.btn-shop--primary:hover {
+    color: #00DDEB;
+}
+
+/* OUTLINE BUTTON */
+.btn-shop--outline {
+    background: #ffffff;
+    border: 1px solid #0A22A4;
+    color: #0A22A4;
+}
+
+.btn-shop--outline:hover {
+    background: #0A22A4;
+    color: #00DDEB;
+}
+
+/* BUTTON FOCUS */
+.btn-shop:focus {
+    outline: 2px solid #00DDEB;
+    outline-offset: 2px;
+}
+
+
+/* ================= EMPTY PRODUCTS ================= */
+.empty-products {
+    background: #ffffff;
+    border: 1px solid #e3e8f7;
+    border-radius: 12px;
+    padding: 45px 20px;
+    text-align: center;
+    color: #77819a;
+}
+
+.empty-products i {
+    font-size: 40px;
+    color: #0A22A4;
+    margin-bottom: 15px;
+}
+
+/* ================= SHOPPING BENEFITS ================= */
+.benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.benefit-card {
+    background: #eef2ff;
+    border-radius: 12px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 105px;
+}
+
+.benefit-card i {
+    font-size: 38px;
+    color: #0A22A4;
+}
+
+.benefit-card h4 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #101b46;
+}
+
+.benefit-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #455477;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1200px) {
+    .category-grid,
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .category-grid,
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .category-card:last-child {
+        grid-column: span 2;
+    }
+
+    .category-card__image {
+        height: 120px;
+    }
+
+    .benefit-card {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .benefit-card i {
+        font-size: 28px;
+    }
+
+    .benefit-card h4 {
+        font-size: 14px;
+    }
+
+    .benefit-card p {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 480px) {
+    .benefits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-image {
+        height: 140px;
+    }
+
+    .section-heading h3 {
+        font-size: 18px;
+    }
+
+    .product-price {
+        font-size: 16px;
+    }
+
+    .product-actions--horizontal {
+        gap: 6px !important;
+    }
+
+    .product-actions--horizontal .btn-shop {
+        font-size: 11px;
+        gap: 4px;
+    }
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="home-page">
+
+    <!-- ================= CATEGORIES =================
+         Expected URL name: category_products (arg: category slug)
+         Slugs below must match Category.slug values in the database.
+         {% url ... as var %} does not raise an error if the URL is not defined yet,
+         so this page keeps working until the backend is added. -->
+    
+<section class="category-grid" aria-label="Shop by category">
+
+    {% for category in categories %}
+
+    <a href="{% url 'category_products' category.slug %}"
+       class="category-card">
+
+        <div class="category-card__image">
+            {% if category.category_image %}
+                <img src="{{ category.category_image.url }}"
+                     alt="{{ category.category_name }}">
+            {% else %}
+                <i class="fas fa-image fa-3x"></i>
+            {% endif %}
+        </div>
+
+        <div class="category-card__label">
+            <span>{{ category.category_name }}</span>
+            <i class="fas fa-arrow-circle-right"></i>
+        </div>
+
+    </a>
+
+    {% empty %}
+
+    <p>No categories available.</p>
+
+    {% endfor %}
+
+</section>
+
+
+    <!-- ================= OUR PRODUCTS ================= -->
+    <section class="home-section" id="our-products">
+
+        <div class="section-heading">
+            <h3>Our Products</h3>
+            {% if products|length > 5 %}
+            <button type="button" class="view-all-btn" id="viewAllBtn" aria-expanded="false" aria-controls="productGrid">
+                <span id="viewAllText">View All</span> <i class="fas fa-arrow-right"></i>
+            </button>
+            {% endif %}
+        </div>
+
+        {% if products %}
+
+        <div class="product-grid" id="productGrid">
+            {% for product in products %}
+            <article class="home-product-card{% if forloop.counter > 5 %} is-extra{% endif %}">
+
+                <!-- PRODUCT IMAGE -->
+                <a href="{% url 'get_product' product.slug %}" class="product-image">
+                    <div class="product-image__inner">
+                        {% if product.product_images.first %}
+                        <img src="{{ product.product_images.first.image.url }}" alt="{{ product.product_name }}" loading="lazy">
+                        {% else %}
+                        <i class="fas fa-image fa-3x"></i>
+                        {% endif %}
+                    </div>
+                </a>
+
+                <div class="product-info">
+
+                    <a href="{% url 'get_product' product.slug %}" class="product-name">{{ product.product_name }}</a>
+
+                    <!-- RATING (visual only; number and count appear only if the backend provides them) -->
+                    <div class="product-rating" aria-label="Product rating">
+                        <span class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+                        {% if product.average_rating %}<strong>{{ product.average_rating }}</strong>{% endif %}
+                        {% if product.review_count %}<span>({{ product.review_count }})</span>{% endif %}
+                    </div>
+
+                    <!-- PRICE (actual price only) -->
+                    <div class="product-price">Rs. {{ product.price }}/-</div>
+
+                    
+<!-- CART ACTIONS -->
+
+{% if product.color_variant.exists or product.size_variant.exists %}
+
+    <div class="product-actions">
+
+        <a href="{% url 'get_product' product.slug %}"
+           class="btn-shop btn-shop--primary">
+
+            <i class="fas fa-sliders-h"></i> View Details
+
+        </a>
+
+    </div>
+
+{% else %}
+
+    <form method="post"
+      action="{% url 'add_to_cart' %}"
+      class="product-actions product-actions--horizontal">
+
+    {% csrf_token %}
+
+    <input type="hidden" name="product_id" value="{{ product.uid }}">
+    <input type="hidden" name="quantity" value="1">
+
+    <button type="submit"
+            name="action"
+            value="add"
+            class="btn-shop btn-shop--primary">
+
+        <i class="fas fa-shopping-cart"></i> Cart
+
+    </button>
+
+    <button type="submit"
+            name="action"
+            value="buy_now"
+            class="btn-shop btn-shop--outline">
+
+        <i class="fas fa-bolt"></i> Buy Now
+
+    </button>
+
+</form>
+
+{% endif %}
+
+</div>
+</article>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="empty-products">
+
+    <i class="fas fa-shopping-bag"></i>
+
+    <h5>No Products Available</h5>
+
+    <p>Our products will appear here soon.</p>
+
+</div>
+
+{% endif %}
+
+</section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(function () {
+
+    /* ---------- View All / Show Less ---------- */
+
+    var btn = document.getElementById('viewAllBtn');
+    var grid = document.getElementById('productGrid');
+
+    if (btn && grid) {
+        btn.addEventListener('click', function () {
+
+            var open = grid.classList.toggle('show-all');
+
+            btn.setAttribute('aria-expanded', open);
+
+            document.getElementById('viewAllText').textContent =
+                open ? 'Show Less' : 'View All';
+
+        });
+    }
+
+})();
+</script>
+{% endblock %}
+

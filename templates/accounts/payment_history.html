@@ -1,0 +1,351 @@
+
+{% extends "base/base.html" %}
+
+{% block title %}
+ShopEase | Payment History
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-history-wrapper {
+        padding: 30px 15px;
+        min-height: 65vh;
+    }
+
+    .payment-history-container {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .payment-heading {
+        margin-bottom: 25px;
+    }
+
+    .payment-heading h2 {
+        color: #0A22A4;
+        font-weight: 700;
+        font-size: 27px;
+        margin-bottom: 7px;
+    }
+
+    .payment-heading p {
+        color: #777;
+        margin-bottom: 0;
+    }
+
+    .payment-history-card {
+        background: #fff;
+        border: 1px solid #E4EAF8;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+    }
+
+    .payment-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .payment-table th {
+        background: #EEF2FF;
+        color: #0A22A4;
+        padding: 15px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .payment-table td {
+        padding: 16px 12px;
+        border-bottom: 1px solid #edf0f7;
+        color: #444;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .payment-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .payment-reference {
+        color: #0A22A4;
+        font-weight: 600;
+        font-size: 12px;
+        word-break: break-all;
+    }
+
+    .payment-amount {
+        font-weight: 700;
+        color: #222;
+        white-space: nowrap;
+    }
+
+    .payment-status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    .status-succeeded {
+        background: #e8f7ee;
+        color: #18834b;
+    }
+
+    .status-pending {
+        background: #fff5dc;
+        color: #946500;
+    }
+
+    .status-failed,
+    .status-cancelled {
+        background: #fdeaea;
+        color: #c0392b;
+    }
+
+    .receipt-btn {
+        display: inline-block;
+        background: #0A22A4;
+        color: #fff !important;
+        padding: 8px 13px;
+        border-radius: 6px;
+        text-decoration: none !important;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background 0.2s ease;
+    }
+
+    .receipt-btn:hover {
+        background: #07177a;
+    }
+
+    .no-payments {
+        text-align: center;
+        padding: 55px 15px;
+    }
+
+    .no-payments i {
+        font-size: 45px;
+        color: #00bcca;
+        margin-bottom: 15px;
+    }
+
+    .no-payments h4 {
+        color: #0A22A4;
+        font-weight: 700;
+    }
+
+    .no-payments p {
+        color: #777;
+        margin: 10px 0 20px;
+    }
+
+    .shop-btn {
+        display: inline-block;
+        background: #0A22A4;
+        color: white !important;
+        padding: 11px 22px;
+        border-radius: 7px;
+        text-decoration: none !important;
+        font-weight: 600;
+    }
+
+    .payment-mobile-card {
+        display: none;
+    }
+
+    @media (max-width: 767px) {
+        .payment-history-wrapper {
+            padding: 20px 10px;
+        }
+
+        .payment-history-card {
+            padding: 15px;
+        }
+
+        .payment-heading h2 {
+            font-size: 23px;
+        }
+
+        .payment-table-wrapper {
+            display: none;
+        }
+
+        .payment-mobile-card {
+            display: block;
+            border: 1px solid #E4EAF8;
+            border-radius: 9px;
+            padding: 15px;
+            margin-bottom: 13px;
+        }
+
+        .mobile-payment-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .mobile-payment-row span:first-child {
+            color: #777;
+        }
+
+        .mobile-payment-row strong {
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .receipt-btn {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="payment-history-wrapper">
+    <div class="payment-history-container">
+
+        <div class="payment-heading">
+            <h2><i class="fas fa-wallet"></i> Payment History</h2>
+            <p>View and manage your previous ShopEase payments.</p>
+        </div>
+
+        <div class="payment-history-card">
+
+            {% if payments %}
+
+                <!-- Desktop payment history table -->
+                <div class="payment-table-wrapper">
+                    <table class="payment-table">
+                        <thead>
+                            <tr>
+                                <th>Payment Reference</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Receipt</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td>
+                                    <span class="payment-reference">
+                                        {{ payment.uid }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="payment-amount">
+                                        {{ payment.currency|upper }}
+                                        {{ payment.amount }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ payment.created_at|date:"d M Y, h:i A" }}
+                                </td>
+
+                                <td>
+                                    <span class="payment-status status-{{ payment.status }}">
+                                        {{ payment.get_status_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if payment.status == 'succeeded' %}
+                                        <a href="{% url 'download_receipt' payment.uid %}"
+                                           class="receipt-btn">
+                                            <i class="fas fa-download"></i>
+                                            Receipt
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">Not available</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+
+                <!-- Mobile payment history cards -->
+                {% for payment in payments %}
+                <div class="payment-mobile-card">
+
+                    <div class="mobile-payment-row">
+                        <span>Reference</span>
+                        <strong>{{ payment.uid }}</strong>
+                    </div>
+
+                    <div class="mobile-payment-row">
+                        <span>Amount</span>
+                        <strong>
+                            {{ payment.currency|upper }} {{ payment.amount }}
+                        </strong>
+                    </div>
+
+                    <div class="mobile-payment-row">
+                        <span>Date</span>
+                        <strong>
+                            {{ payment.created_at|date:"d M Y, h:i A" }}
+                        </strong>
+                    </div>
+
+                    <div class="mobile-payment-row">
+                        <span>Status</span>
+                        <strong>
+                            <span class="payment-status status-{{ payment.status }}">
+                                {{ payment.get_status_display }}
+                            </span>
+                        </strong>
+                    </div>
+
+                    {% if payment.status == 'succeeded' %}
+                        <a href="{% url 'download_receipt' payment.uid %}"
+                           class="receipt-btn">
+                            <i class="fas fa-download"></i>
+                            Download Receipt
+                        </a>
+                    {% endif %}
+
+                </div>
+                {% endfor %}
+
+            {% else %}
+
+                <div class="no-payments">
+                    <i class="fas fa-receipt"></i>
+
+                    <h4>No Payments Yet</h4>
+
+                    <p>
+                        You haven't made any payments through ShopEase yet.
+                        Your payment records will appear here after checkout.
+                    </p>
+
+                    <a href="{% url 'index' %}" class="shop-btn">
+                        <i class="fas fa-shopping-bag"></i>
+                        Start Shopping
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
