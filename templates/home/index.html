@@ -504,11 +504,13 @@
                 <!-- PRODUCT IMAGE -->
                 <a href="{% url 'get_product' product.slug %}" class="product-image">
                     <div class="product-image__inner">
-                        {% if product.product_images.first %}
-                        <img src="{{ product.product_images.first.image.url }}" alt="{{ product.product_name }}" loading="lazy">
-                        {% else %}
-                        <i class="fas fa-image fa-3x"></i>
-                        {% endif %}
+                        {% if product.home_images %}
+    <img src="{{ product.home_images.0.image.url }}"
+         alt="{{ product.product_name }}"
+         loading="lazy">
+{% else %}
+    <i class="fas fa-image fa-3x"></i>
+{% endif %}
                     </div>
                 </a>
 
