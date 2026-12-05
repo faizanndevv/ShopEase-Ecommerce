@@ -1,73 +1,232 @@
 
 {% if messages %}
-    <div class="notification-container">
 
-        {% for message in messages %}
+<style>
+/* =====================================
+   ShopEase Notification System
+===================================== */
 
-            <div class="custom-notification notification-{{ message.level_tag }}"
-                 role="alert"
-                 aria-live="polite">
+.notification-container {
+    position: fixed;
+    top: 90px;
+    right: 24px;
+    z-index: 9999;
+    width: 350px;
+    max-width: calc(100% - 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
 
-                <div class="notification-icon">
+.custom-notification {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px 17px;
+    background: #ffffff;
+    border: 1px solid #E4EAF8;
+    border-left: 4px solid #0A22A4;
+    border-radius: 9px;
+    box-shadow: 0 5px 20px rgba(10, 34, 164, 0.08);
+    animation: notificationSlideIn 0.3s ease;
+}
 
-                    {% if message.level_tag == 'success' %}
-                        <i class="fas fa-check-circle"></i>
+/* Icon */
 
-                    {% elif message.level_tag == 'error' %}
-                        <i class="fas fa-times-circle"></i>
+.notification-icon {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #EEF2FF;
+    color: #0A22A4;
+    border-radius: 50%;
+    font-size: 15px;
+}
 
-                    {% elif message.level_tag == 'warning' %}
-                        <i class="fas fa-exclamation-triangle"></i>
+/* Content */
 
-                    {% elif message.level_tag == 'info' %}
-                        <i class="fas fa-info-circle"></i>
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
 
-                    {% else %}
-                        <i class="fas fa-bell"></i>
-                    {% endif %}
+.notification-title {
+    display: block;
+    margin-bottom: 4px;
+    color: #172554;
+    font-size: 14px;
+    font-weight: 600;
+}
 
-                </div>
+.notification-message {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
 
-                <div class="notification-content">
+/* Close Button */
 
-                    <strong class="notification-title">
+.notification-close {
+    flex-shrink: 0;
+    padding: 3px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
 
-                        {% if message.level_tag == 'success' %}
-                            Success
+.notification-close:hover {
+    color: #0A22A4;
+}
 
-                        {% elif message.level_tag == 'error' %}
-                            Error
+/* Success */
 
-                        {% elif message.level_tag == 'warning' %}
-                            Warning
+.notification-success {
+    border-left-color: #198754;
+}
 
-                        {% elif message.level_tag == 'info' %}
-                            Information
+.notification-success .notification-icon {
+    background: #eaf7ef;
+    color: #198754;
+}
 
-                        {% else %}
-                            Notification
-                        {% endif %}
+/* Error */
 
-                    </strong>
+.notification-error {
+    border-left-color: #dc3545;
+}
 
-                    <p class="notification-message">
-                        {{ message }}
-                    </p>
+.notification-error .notification-icon {
+    background: #fff0f0;
+    color: #dc3545;
+}
 
-                </div>
+/* Warning */
 
-                <button type="button"
-                        class="notification-close"
-                        onclick="this.parentElement.remove()"
-                        aria-label="Close notification">
+.notification-warning {
+    border-left-color: #d69e00;
+}
 
-                    <i class="fas fa-times"></i>
+.notification-warning .notification-icon {
+    background: #fff8e6;
+    color: #b78100;
+}
 
-                </button>
+/* Information */
+
+.notification-info {
+    border-left-color: #0A22A4;
+}
+
+.notification-info .notification-icon {
+    background: #EEF2FF;
+    color: #0A22A4;
+}
+
+/* Animation */
+
+@keyframes notificationSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive */
+
+@media (max-width: 576px) {
+    .notification-container {
+        top: 82px;
+        right: 12px;
+        width: calc(100% - 24px);
+    }
+}
+</style>
+
+
+<div class="notification-container">
+
+    {% for message in messages %}
+
+        <div class="custom-notification notification-{{ message.level_tag }}"
+             role="alert"
+             aria-live="polite">
+
+            <div class="notification-icon">
+
+                {% if message.level_tag == 'success' %}
+                    <i class="fas fa-check-circle"></i>
+
+                {% elif message.level_tag == 'error' %}
+                    <i class="fas fa-times-circle"></i>
+
+                {% elif message.level_tag == 'warning' %}
+                    <i class="fas fa-exclamation-triangle"></i>
+
+                {% elif message.level_tag == 'info' %}
+                    <i class="fas fa-info-circle"></i>
+
+                {% else %}
+                    <i class="fas fa-bell"></i>
+                {% endif %}
 
             </div>
 
-        {% endfor %}
 
-    </div>
+            <div class="notification-content">
+
+                <strong class="notification-title">
+
+                    {% if message.level_tag == 'success' %}
+                        Success
+
+                    {% elif message.level_tag == 'error' %}
+                        Error
+
+                    {% elif message.level_tag == 'warning' %}
+                        Warning
+
+                    {% elif message.level_tag == 'info' %}
+                        Information
+
+                    {% else %}
+                        Notification
+                    {% endif %}
+
+                </strong>
+
+                <p class="notification-message">
+                    {{ message }}
+                </p>
+
+            </div>
+
+
+            <button type="button"
+                    class="notification-close"
+                    onclick="this.parentElement.remove()"
+                    aria-label="Close notification">
+
+                <i class="fas fa-times"></i>
+
+            </button>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
 {% endif %}
