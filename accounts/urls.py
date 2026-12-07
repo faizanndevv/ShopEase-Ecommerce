@@ -1,4 +1,3 @@
-
 from django.urls import path
 from . import views
 
@@ -17,7 +16,8 @@ urlpatterns = [
     path('apply-coupon/', views.apply_coupon, name='apply_coupon'),
     path('remove-coupon/', views.remove_coupon, name='remove_coupon'),
     path('remove-cart-item/<str:item_id>/', views.remove_cart_item, name='remove_cart_item'),
-
+    # AJAX Quantity Update
+    path('update-cart-quantity/<str:item_id>/', views.update_cart_quantity, name='update_cart_quantity'),
 
     # ================= PAYMENT URLs =================
 

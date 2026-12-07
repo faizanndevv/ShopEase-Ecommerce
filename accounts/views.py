@@ -29,6 +29,7 @@ from reportlab.platypus import (
     TableStyle
 )
 
+from django.http import JsonResponse
 
 # ================= LOGIN PAGE =================
 
@@ -228,16 +229,7 @@ def add_to_cart(request):
         size_variant=size_variant
     ).first()
 
-    if cart_item:
-        cart_item.quantity += quantity
-        cart_item.save()
-
-        messages.success(
-            request,
-            'Cart quantity updated successfully!'
-        )
-
-    else:
+    if not cart_item:
         CartItem.objects.create(
             cart=cart,
             product=product,
@@ -360,6 +352,52 @@ def remove_cart_item(request, item_id):
 
 
 
+
+# ================= UPDATE CART QUANTITY (AJAX) =================
+
+@login_required(login_url='/accounts/login/')
+@require_POST
+def update_cart_quantity(request, item_id):
+
+    cart_item = get_object_or_404(
+        CartItem,
+        pk=item_id,
+        cart__user=request.user,
+        cart__is_paid=False
+    )
+
+    try:
+        quantity = int(request.POST.get('quantity'))
+
+        if quantity < 1:
+            return JsonResponse({
+                'success': False,
+                'message': 'Quantity must be at least 1!'
+            }, status=400)
+
+    except (ValueError, TypeError):
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid quantity!'
+        }, status=400)
+
+    # Update database
+    cart_item.quantity = quantity
+    cart_item.save()
+
+    cart = cart_item.cart
+
+    # Calculate updated totals
+    subtotal = cart_item.get_total_price()
+    total = cart.get_cart_total()
+
+    return JsonResponse({
+        'success': True,
+        'quantity': cart_item.quantity,
+        'subtotal': float(subtotal),
+        'total': float(total),
+        'message': 'Cart updated successfully!'
+    })
 
 
 

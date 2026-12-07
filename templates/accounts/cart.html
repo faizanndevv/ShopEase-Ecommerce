@@ -1,4 +1,3 @@
-
 {% extends "base/base.html" %}
 
 {% block content %}
@@ -22,6 +21,41 @@
     .empty-cart h4 { font-weight: 700; margin-bottom: 12px; }
     .empty-cart p { color: #777; }
     .remove-cart-btn { font-size: 13px; padding: 4px 10px; }
+
+    /* Quantity controls */
+    .quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    position: relative;
+    z-index: 5;
+    width: fit-content;
+}
+
+.quantity-btn {
+    position: relative;
+    z-index: 6;
+    flex-shrink: 0;
+    pointer-events: auto;
+    width: 30px;
+    height: 30px;
+    border: 1px solid #ddd;
+    background: #fff;
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+}
+    .quantity-btn:hover:not(:disabled) { background: #0A22A4; color: #fff; border-color: #0A22A4; }
+    .quantity-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .quantity-value { font-weight: 600; min-width: 20px; text-align: center; }
+    #cart-update-message { font-size: 13px; margin-top: 10px; }
 </style>
 
 <section class="cart-section">
@@ -30,25 +64,28 @@
         <h2 class="cart-title">Shopping Cart</h2>
 
         <!-- MESSAGES -->
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                </div>
-            {% endfor %}
-        {% endif %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
 
         {% if cart_items %}
+
         <div class="row">
 
             <!-- CART PRODUCTS -->
             <div class="col-lg-8">
+
                 {% for item in cart_items %}
-                <div class="cart-card">
+
+                <div class="cart-card" data-cart-item data-update-url="{% url 'update_cart_quantity' item.uid %}">
                     <div class="row align-items-center">
+
                         <div class="col-md-7">
                             <div class="cart-product">
+
                                 {% with product_image=item.product.product_images.first %}
                                     {% if product_image %}
                                         <img src="{{ product_image.image.url }}" alt="{{ item.product.product_name }}">
@@ -62,35 +99,53 @@
                                     <p>Price: Rs. {{ item.product.price }}</p>
                                     {% if item.color_variant %}<p>Color: {{ item.color_variant }}</p>{% endif %}
                                     {% if item.size_variant %}<p>Size: {{ item.size_variant }}</p>{% endif %}
-                                    <p>Quantity: {{ item.quantity }}</p>
+
+                                    <!-- QUANTITY CONTROLS -->
+                                    <div class="quantity-control">
+                                        <span class="text-muted">Quantity:</span>
+                                        <button type="button" class="quantity-btn decrease-quantity" {% if item.quantity <= 1 %}disabled{% endif %}>−</button>
+                                        <span class="quantity-value">{{ item.quantity }}</span>
+                                        <button type="button" class="quantity-btn increase-quantity">+</button>
+                                    </div>
 
                                     <!-- REMOVE CART ITEM -->
-                                    <form method="POST" action="{% url 'remove_cart_item' item.uid %}" onsubmit="return confirm('Are you sure you want to remove this product?');">
+                                    <form method="POST" action="{% url 'remove_cart_item' item.uid %}"
+                                          onsubmit="return confirm('Are you sure you want to remove this product?');">
                                         {% csrf_token %}
-                                        <button type="submit" class="btn btn-sm btn-outline-danger remove-cart-btn">Remove</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger remove-cart-btn mt-2">Remove</button>
                                     </form>
                                 </div>
+
                             </div>
                         </div>
 
+                        <!-- LIVE SUBTOTAL -->
                         <div class="col-md-5 text-md-right text-md-end mt-3 mt-md-0">
                             <p class="text-muted mb-1">Subtotal</p>
-                            <h5 class="cart-price">Rs. {{ item.get_total_price }}</h5>
+                            <h5 class="cart-price item-subtotal" data-value="{{ item.get_total_price }}">Rs. {{ item.get_total_price }}</h5>
                         </div>
+
                     </div>
                 </div>
+
                 {% endfor %}
 
                 <a href="/" class="btn btn-outline-dark mt-2">Continue Shopping</a>
+
+                <p id="cart-update-message" aria-live="polite"></p>
+
             </div>
+
 
             <!-- CART SUMMARY -->
             <div class="col-lg-4">
                 <div class="cart-summary">
+
                     <h5>Order Summary</h5>
                     <h6 class="mb-3">Apply Coupon</h6>
 
                     {% if cart.coupon %}
+
                         <div class="alert alert-success">
                             <strong>{{ cart.coupon.coupon_code }}</strong>
                             <p class="mb-2">Discount: Rs. {{ cart.coupon.discount_price }}</p>
@@ -99,14 +154,19 @@
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Remove Coupon</button>
                             </form>
                         </div>
+
                     {% else %}
+
                         <form method="POST" action="{% url 'apply_coupon' %}">
                             {% csrf_token %}
                             <div class="input-group mb-4">
                                 <input type="text" name="coupon_code" class="form-control coupon-input" placeholder="Enter coupon code" required>
-                                <div class="input-group-append"><button type="submit" class="btn btn-dark">Apply</button></div>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-dark">Apply</button>
+                                </div>
                             </div>
                         </form>
+
                     {% endif %}
 
                     <hr>
@@ -126,36 +186,166 @@
 
                     <div class="summary-row summary-total">
                         <span>Total</span>
-                        <span>Rs. {{ total }}</span>
+                        <span id="cart-total" data-value="{{ total }}">Rs. {{ total }}</span>
                     </div>
 
                     <!-- DELIVERY ADDRESS BEFORE STRIPE CHECKOUT -->
-<form method="POST" action="{% url 'address' %}">
-    {% csrf_token %}
+                    <form method="POST" action="{% url 'address' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-dark checkout-btn mt-3">
+                            <i class="fas fa-lock mr-2"></i> Proceed to Payment
+                        </button>
+                    </form>
 
-    <button type="submit" class="btn btn-dark checkout-btn mt-3">
-        <i class="fas fa-lock mr-2"></i>
-        Proceed to Payment
-    </button>
-</form>
+                    <p class="text-muted text-center mt-3 mb-0" style="font-size: 12px;">Secure payment powered by Stripe</p>
 
-<p class="text-muted text-center mt-3 mb-0" style="font-size: 12px;">
-    Secure payment powered by Stripe
-</p>
                 </div>
             </div>
+
         </div>
 
         {% else %}
+
         <!-- EMPTY CART -->
         <div class="empty-cart">
             <h4>Your Cart is Empty!</h4>
             <p>You haven't added any products to your cart yet.</p>
             <a href="/" class="btn btn-dark mt-3">Continue Shopping</a>
         </div>
+
         {% endif %}
 
     </div>
 </section>
+
+
+<!-- ================= AJAX QUANTITY SCRIPT ================= -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const cartItems = document.querySelectorAll('[data-cart-item]');
+    const cartTotal = document.getElementById('cart-total');
+    const updateMessage = document.getElementById('cart-update-message');
+    const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+
+    if (!csrfInput || !cartTotal || !updateMessage) return;
+
+    const csrfToken = csrfInput.value;
+
+    // Format prices
+    function formatPrice(amount) {
+        return Number(amount).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    // Update quantity through AJAX
+    async function updateQuantity(cartCard, newQuantity) {
+
+        const quantityDisplay = cartCard.querySelector('.quantity-value');
+        const decreaseBtn = cartCard.querySelector('.decrease-quantity');
+        const increaseBtn = cartCard.querySelector('.increase-quantity');
+        const subtotalDisplay = cartCard.querySelector('.item-subtotal');
+
+        if (newQuantity < 1) return;
+
+        // Save previous values
+        const oldQuantity = parseInt(quantityDisplay.textContent);
+        const oldSubtotal = Number(subtotalDisplay.dataset.value);
+        const oldTotal = Number(cartTotal.dataset.value);
+
+        // Instant UI update
+        const newSubtotal = (oldSubtotal / oldQuantity) * newQuantity;
+        quantityDisplay.textContent = newQuantity;
+        subtotalDisplay.textContent = 'Rs. ' + formatPrice(newSubtotal);
+        cartTotal.textContent = 'Rs. ' + formatPrice(oldTotal + (newSubtotal - oldSubtotal));
+
+        increaseBtn.disabled = true;
+        decreaseBtn.disabled = true;
+        updateMessage.textContent = 'Saving...';
+
+        try {
+            const response = await fetch(cartCard.dataset.updateUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: new URLSearchParams({ quantity: newQuantity }),
+                credentials: 'same-origin'
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Unable to update cart.');
+            }
+
+            // Server values are authoritative
+            quantityDisplay.textContent = data.quantity;
+            subtotalDisplay.textContent = 'Rs. ' + formatPrice(data.subtotal);
+            cartTotal.textContent = 'Rs. ' + formatPrice(data.total);
+
+            // Save updated values for next calculation
+            subtotalDisplay.dataset.value = data.subtotal;
+            cartTotal.dataset.value = data.total;
+
+            updateMessage.textContent = 'Cart updated successfully!';
+
+        } catch (error) {
+
+            // Restore previous values if request fails
+            quantityDisplay.textContent = oldQuantity;
+            subtotalDisplay.textContent = 'Rs. ' + formatPrice(oldSubtotal);
+            cartTotal.textContent = 'Rs. ' + formatPrice(oldTotal);
+            updateMessage.textContent = error.message;
+
+        } finally {
+
+            decreaseBtn.disabled = parseInt(quantityDisplay.textContent) <= 1;
+            increaseBtn.disabled = false;
+
+        }
+    }
+
+    // Handle quantity buttons for ALL cart products
+document.addEventListener('click', function (event) {
+
+    const button = event.target.closest(
+        '.increase-quantity, .decrease-quantity'
+    );
+
+    if (!button) return;
+
+    const cartCard = button.closest('[data-cart-item]');
+
+    if (!cartCard) return;
+
+    const quantityDisplay = cartCard.querySelector('.quantity-value');
+
+    if (!quantityDisplay) return;
+
+    const currentQuantity = parseInt(quantityDisplay.textContent);
+
+    // Increase quantity
+    if (button.classList.contains('increase-quantity')) {
+
+        updateQuantity(cartCard, currentQuantity + 1);
+
+    }
+
+    // Decrease quantity
+    else if (button.classList.contains('decrease-quantity')) {
+
+        if (currentQuantity > 1) {
+
+            updateQuantity(cartCard, currentQuantity - 1);
+
+        }
+
+    }
+
+});
+
+});
+</script>
 
 {% endblock %}
