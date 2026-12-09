@@ -37,13 +37,6 @@ from django.db.models import Prefetch
 
 
 
-from django.db.models import Sum, F, Value, DecimalField, ExpressionWrapper
-from django.db.models.functions import Coalesce
-from decimal import Decimal
-
-
-
-
 
 # ================= LOGIN PAGE =================
 
@@ -386,21 +379,26 @@ def remove_cart_item(request, item_id):
 
 
 
-
+# ================= UPDATE CART QUANTITY (AJAX) =================
 
 @login_required(login_url='/accounts/login/')
 @require_POST
 def update_cart_quantity(request, item_id):
 
-    # Retrieve only the requested cart item and its required relations.
+    # Retrieve the CartItem with its related objects.
     cart_item = get_object_or_404(
         CartItem.objects.select_related(
             'cart__coupon',
             'product',
             'color_variant',
             'size_variant'
+        ).prefetch_related(
+            Prefetch(
+                'cart__cart_items',
+                queryset=get_optimized_cart_items()
+            )
         ),
-        uid=item_id,
+        pk=item_id,
         cart__user=request.user,
         cart__is_paid=False
     )
@@ -410,7 +408,10 @@ def update_cart_quantity(request, item_id):
         quantity = int(request.POST.get('quantity'))
 
         if quantity < 1:
-            raise ValueError
+            return JsonResponse({
+                'success': False,
+                'message': 'Quantity must be at least 1!'
+            }, status=400)
 
     except (ValueError, TypeError):
         return JsonResponse({
@@ -418,53 +419,15 @@ def update_cart_quantity(request, item_id):
             'message': 'Invalid quantity!'
         }, status=400)
 
-    # Update only the quantity field.
+    # Update only the quantity column.
     cart_item.quantity = quantity
     cart_item.save(update_fields=['quantity'])
 
     cart = cart_item.cart
 
-    # Calculate the updated item's subtotal.
+    # Calculate updated subtotal and cart total.
     subtotal = cart_item.get_total_price()
-
-    # Calculate all cart item totals directly in the database.
-    decimal_field = DecimalField(max_digits=12, decimal_places=2)
-
-    unit_price = ExpressionWrapper(
-        F('product__price')
-        + Coalesce(
-            F('color_variant__price'),
-            Value(Decimal('0.00'), output_field=decimal_field)
-        )
-        + Coalesce(
-            F('size_variant__price'),
-            Value(Decimal('0.00'), output_field=decimal_field)
-        ),
-        output_field=decimal_field
-    )
-
-    item_total = ExpressionWrapper(
-        unit_price * F('quantity'),
-        output_field=decimal_field
-    )
-
-    result = CartItem.objects.filter(
-        cart=cart
-    ).aggregate(
-        subtotal=Sum(item_total)
-    )
-
-    total = result['subtotal'] or Decimal('0.00')
-
-    # Apply the existing coupon rules.
-    if cart.coupon:
-        if (
-            not cart.coupon.is_expired
-            and total >= cart.coupon.minimum_amount
-        ):
-            total -= cart.coupon.discount_price
-
-    total = max(Decimal('0.00'), total)
+    total = cart.get_cart_total()
 
     return JsonResponse({
         'success': True,
@@ -473,81 +436,6 @@ def update_cart_quantity(request, item_id):
         'total': float(total),
         'message': 'Cart updated successfully!'
     })
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# # ================= UPDATE CART QUANTITY (AJAX) =================
-
-# @login_required(login_url='/accounts/login/')
-# @require_POST
-# def update_cart_quantity(request, item_id):
-
-#     # Retrieve the CartItem with its related objects.
-#     cart_item = get_object_or_404(
-#         CartItem.objects.select_related(
-#             'cart__coupon',
-#             'product',
-#             'color_variant',
-#             'size_variant'
-#         ).prefetch_related(
-#             Prefetch(
-#                 'cart__cart_items',
-#                 queryset=get_optimized_cart_items()
-#             )
-#         ),
-#         pk=item_id,
-#         cart__user=request.user,
-#         cart__is_paid=False
-#     )
-
-#     # Validate quantity.
-#     try:
-#         quantity = int(request.POST.get('quantity'))
-
-#         if quantity < 1:
-#             return JsonResponse({
-#                 'success': False,
-#                 'message': 'Quantity must be at least 1!'
-#             }, status=400)
-
-#     except (ValueError, TypeError):
-#         return JsonResponse({
-#             'success': False,
-#             'message': 'Invalid quantity!'
-#         }, status=400)
-
-#     # Update only the quantity column.
-#     cart_item.quantity = quantity
-#     cart_item.save(update_fields=['quantity'])
-
-#     cart = cart_item.cart
-
-#     # Calculate updated subtotal and cart total.
-#     subtotal = cart_item.get_total_price()
-#     total = cart.get_cart_total()
-
-#     return JsonResponse({
-#         'success': True,
-#         'quantity': cart_item.quantity,
-#         'subtotal': float(subtotal),
-#         'total': float(total),
-#         'message': 'Cart updated successfully!'
-#     })
-
-
-
 
 
 
