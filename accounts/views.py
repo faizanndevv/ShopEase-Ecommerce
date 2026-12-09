@@ -370,14 +370,19 @@ def remove_cart_item(request, item_id):
 
 
 
+import time
 
-# ================= UPDATE CART QUANTITY (AJAX) =================
 
 @login_required(login_url='/accounts/login/')
 @require_POST
 def update_cart_quantity(request, item_id):
 
-    # Retrieve the CartItem with its related objects.
+    # Start total execution timer
+    total_start = time.perf_counter()
+
+    # 1. Measure cart item retrieval
+    retrieval_start = time.perf_counter()
+
     cart_item = get_object_or_404(
         CartItem.objects.select_related(
             'cart__coupon',
@@ -395,7 +400,9 @@ def update_cart_quantity(request, item_id):
         cart__is_paid=False
     )
 
-    # Validate quantity.
+    retrieval_time = time.perf_counter() - retrieval_start
+
+    # Validate quantity
     try:
         quantity = int(request.POST.get('quantity'))
 
@@ -411,15 +418,37 @@ def update_cart_quantity(request, item_id):
             'message': 'Invalid quantity!'
         }, status=400)
 
-    # Update only the quantity column.
+    # 2. Measure database save
+    save_start = time.perf_counter()
+
     cart_item.quantity = quantity
     cart_item.save(update_fields=['quantity'])
 
+    save_time = time.perf_counter() - save_start
+
     cart = cart_item.cart
 
-    # Calculate updated subtotal and cart total.
+    # 3. Measure price and total calculation
+    calculation_start = time.perf_counter()
+
     subtotal = cart_item.get_total_price()
     total = cart.get_cart_total()
+
+    calculation_time = time.perf_counter() - calculation_start
+
+    # 4. Measure complete view execution
+    total_time = time.perf_counter() - total_start
+
+    # Temporary performance logs
+    print(
+        "\n========== CART PERFORMANCE ==========",
+        f"\nItem retrieval: {retrieval_time * 1000:.2f} ms",
+        f"\nQuantity save: {save_time * 1000:.2f} ms",
+        f"\nTotal calculation: {calculation_time * 1000:.2f} ms",
+        f"\nTotal view time: {total_time * 1000:.2f} ms",
+        "\n======================================",
+        flush=True
+    )
 
     return JsonResponse({
         'success': True,
@@ -428,6 +457,78 @@ def update_cart_quantity(request, item_id):
         'total': float(total),
         'message': 'Cart updated successfully!'
     })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# # ================= UPDATE CART QUANTITY (AJAX) =================
+
+# @login_required(login_url='/accounts/login/')
+# @require_POST
+# def update_cart_quantity(request, item_id):
+
+#     # Retrieve the CartItem with its related objects.
+#     cart_item = get_object_or_404(
+#         CartItem.objects.select_related(
+#             'cart__coupon',
+#             'product',
+#             'color_variant',
+#             'size_variant'
+#         ).prefetch_related(
+#             Prefetch(
+#                 'cart__cart_items',
+#                 queryset=get_optimized_cart_items()
+#             )
+#         ),
+#         pk=item_id,
+#         cart__user=request.user,
+#         cart__is_paid=False
+#     )
+
+#     # Validate quantity.
+#     try:
+#         quantity = int(request.POST.get('quantity'))
+
+#         if quantity < 1:
+#             return JsonResponse({
+#                 'success': False,
+#                 'message': 'Quantity must be at least 1!'
+#             }, status=400)
+
+#     except (ValueError, TypeError):
+#         return JsonResponse({
+#             'success': False,
+#             'message': 'Invalid quantity!'
+#         }, status=400)
+
+#     # Update only the quantity column.
+#     cart_item.quantity = quantity
+#     cart_item.save(update_fields=['quantity'])
+
+#     cart = cart_item.cart
+
+#     # Calculate updated subtotal and cart total.
+#     subtotal = cart_item.get_total_price()
+#     total = cart.get_cart_total()
+
+#     return JsonResponse({
+#         'success': True,
+#         'quantity': cart_item.quantity,
+#         'subtotal': float(subtotal),
+#         'total': float(total),
+#         'message': 'Cart updated successfully!'
+#     })
 
 
 
@@ -1084,3 +1185,6 @@ def download_receipt(request, payment_uid):
     buffer.close()
 
     return response
+
+
+
