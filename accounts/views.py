@@ -32,6 +32,19 @@ from reportlab.platypus import (
 from django.http import JsonResponse
 from django.db.models import Prefetch
 
+
+
+
+
+
+from django.db.models import Sum, F, Value, DecimalField, ExpressionWrapper
+from django.db.models.functions import Coalesce
+from decimal import Decimal
+
+
+
+
+
 # ================= LOGIN PAGE =================
 
 def login_page(request):
@@ -370,47 +383,34 @@ def remove_cart_item(request, item_id):
 
 
 
-import time
+
+
+
 
 
 @login_required(login_url='/accounts/login/')
 @require_POST
 def update_cart_quantity(request, item_id):
 
-    # Start total execution timer
-    total_start = time.perf_counter()
-
-    # 1. Measure cart item retrieval
-    retrieval_start = time.perf_counter()
-
+    # Retrieve only the requested cart item and its required relations.
     cart_item = get_object_or_404(
         CartItem.objects.select_related(
             'cart__coupon',
             'product',
             'color_variant',
             'size_variant'
-        ).prefetch_related(
-            Prefetch(
-                'cart__cart_items',
-                queryset=get_optimized_cart_items()
-            )
         ),
-        pk=item_id,
+        uid=item_id,
         cart__user=request.user,
         cart__is_paid=False
     )
 
-    retrieval_time = time.perf_counter() - retrieval_start
-
-    # Validate quantity
+    # Validate quantity.
     try:
         quantity = int(request.POST.get('quantity'))
 
         if quantity < 1:
-            return JsonResponse({
-                'success': False,
-                'message': 'Quantity must be at least 1!'
-            }, status=400)
+            raise ValueError
 
     except (ValueError, TypeError):
         return JsonResponse({
@@ -418,37 +418,53 @@ def update_cart_quantity(request, item_id):
             'message': 'Invalid quantity!'
         }, status=400)
 
-    # 2. Measure database save
-    save_start = time.perf_counter()
-
+    # Update only the quantity field.
     cart_item.quantity = quantity
     cart_item.save(update_fields=['quantity'])
 
-    save_time = time.perf_counter() - save_start
-
     cart = cart_item.cart
 
-    # 3. Measure price and total calculation
-    calculation_start = time.perf_counter()
-
+    # Calculate the updated item's subtotal.
     subtotal = cart_item.get_total_price()
-    total = cart.get_cart_total()
 
-    calculation_time = time.perf_counter() - calculation_start
+    # Calculate all cart item totals directly in the database.
+    decimal_field = DecimalField(max_digits=12, decimal_places=2)
 
-    # 4. Measure complete view execution
-    total_time = time.perf_counter() - total_start
-
-    # Temporary performance logs
-    print(
-        "\n========== CART PERFORMANCE ==========",
-        f"\nItem retrieval: {retrieval_time * 1000:.2f} ms",
-        f"\nQuantity save: {save_time * 1000:.2f} ms",
-        f"\nTotal calculation: {calculation_time * 1000:.2f} ms",
-        f"\nTotal view time: {total_time * 1000:.2f} ms",
-        "\n======================================",
-        flush=True
+    unit_price = ExpressionWrapper(
+        F('product__price')
+        + Coalesce(
+            F('color_variant__price'),
+            Value(Decimal('0.00'), output_field=decimal_field)
+        )
+        + Coalesce(
+            F('size_variant__price'),
+            Value(Decimal('0.00'), output_field=decimal_field)
+        ),
+        output_field=decimal_field
     )
+
+    item_total = ExpressionWrapper(
+        unit_price * F('quantity'),
+        output_field=decimal_field
+    )
+
+    result = CartItem.objects.filter(
+        cart=cart
+    ).aggregate(
+        subtotal=Sum(item_total)
+    )
+
+    total = result['subtotal'] or Decimal('0.00')
+
+    # Apply the existing coupon rules.
+    if cart.coupon:
+        if (
+            not cart.coupon.is_expired
+            and total >= cart.coupon.minimum_amount
+        ):
+            total -= cart.coupon.discount_price
+
+    total = max(Decimal('0.00'), total)
 
     return JsonResponse({
         'success': True,
