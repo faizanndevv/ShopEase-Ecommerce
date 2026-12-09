@@ -30,6 +30,7 @@ from reportlab.platypus import (
 )
 
 from django.http import JsonResponse
+from django.db.models import Prefetch
 
 # ================= LOGIN PAGE =================
 
@@ -128,6 +129,14 @@ def activate_email(request, email_token):
         return HttpResponse('Invalid Email Token')
 
 
+
+def get_optimized_cart_items():
+    return CartItem.objects.select_related(
+        'product',
+        'color_variant',
+        'size_variant'
+    )
+
 # ================= CART PAGE =================
 
 @login_required(login_url='/accounts/login/')
@@ -136,6 +145,13 @@ def cart_page(request):
     cart = Cart.objects.filter(
         user=request.user,
         is_paid=False
+    ).select_related(
+        'coupon'
+    ).prefetch_related(
+        Prefetch(
+            'cart_items',
+            queryset=get_optimized_cart_items()
+        )
     ).first()
 
     cart_items = []
@@ -152,6 +168,7 @@ def cart_page(request):
     }
 
     return render(request, 'accounts/cart.html', context)
+
 
 
 # ================= ADD TO CART =================
@@ -353,19 +370,32 @@ def remove_cart_item(request, item_id):
 
 
 
+
 # ================= UPDATE CART QUANTITY (AJAX) =================
 
 @login_required(login_url='/accounts/login/')
 @require_POST
 def update_cart_quantity(request, item_id):
 
+    # Retrieve the CartItem with its related objects.
     cart_item = get_object_or_404(
-        CartItem,
+        CartItem.objects.select_related(
+            'cart__coupon',
+            'product',
+            'color_variant',
+            'size_variant'
+        ).prefetch_related(
+            Prefetch(
+                'cart__cart_items',
+                queryset=get_optimized_cart_items()
+            )
+        ),
         pk=item_id,
         cart__user=request.user,
         cart__is_paid=False
     )
 
+    # Validate quantity.
     try:
         quantity = int(request.POST.get('quantity'))
 
@@ -381,13 +411,13 @@ def update_cart_quantity(request, item_id):
             'message': 'Invalid quantity!'
         }, status=400)
 
-    # Update database
+    # Update only the quantity column.
     cart_item.quantity = quantity
-    cart_item.save()
+    cart_item.save(update_fields=['quantity'])
 
     cart = cart_item.cart
 
-    # Calculate updated totals
+    # Calculate updated subtotal and cart total.
     subtotal = cart_item.get_total_price()
     total = cart.get_cart_total()
 
@@ -404,7 +434,8 @@ def update_cart_quantity(request, item_id):
 
 
 
-# ================= USER PROFILE PAGE =================
+
+#USER PROFILE PAGE
 
 @login_required(login_url='/accounts/login/')
 def profile_page(request):
@@ -455,7 +486,7 @@ def profile_page(request):
 
 
 
-# ================= DELIVERY ADDRESS PAGE =================
+# DELIVERY ADDRESS PAGE
 
 @login_required(login_url='/accounts/login/')
 def address_page(request):
