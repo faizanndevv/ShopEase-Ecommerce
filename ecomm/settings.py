@@ -80,7 +80,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-
 # URL CONFIGURATION
 ROOT_URLCONF = 'ecomm.urls'
 
