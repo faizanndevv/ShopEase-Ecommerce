@@ -425,6 +425,9 @@ def update_cart_quantity(request, item_id):
 
     cart = cart_item.cart
 
+    # Clear outdated prefetched cart items.
+    cart._prefetched_objects_cache.pop('cart_items', None)
+
     # Calculate updated subtotal and cart total.
     subtotal = cart_item.get_total_price()
     total = cart.get_cart_total()
@@ -436,6 +439,7 @@ def update_cart_quantity(request, item_id):
         'total': float(total),
         'message': 'Cart updated successfully!'
     })
+
 
 
 
