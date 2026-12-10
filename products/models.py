@@ -43,6 +43,7 @@ class Product(BaseModel):
     model_number = models.CharField(max_length=100, blank=True)
     color = models.CharField(max_length=100, blank=True)
     delivery = models.CharField(max_length=200, blank=True)
+    display_order = models.PositiveIntegerField(default=0)
 
 
     def save(self, *args, **kwargs):

@@ -16,10 +16,9 @@ def index(request):
     # additional database queries inside the template.
 
     products = Product.objects.prefetch_related(
-        Prefetch('product_images', to_attr='home_images'),
-        'color_variant',
-        'size_variant'
-    )
+    Prefetch('product_images', to_attr='home_images'),
+    'color_variant',
+    'size_variant').order_by('display_order')
 
     # Handle homepage search.
     if search_query:

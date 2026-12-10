@@ -10,7 +10,9 @@ class ProductImageAdmin(admin.StackedInline):
 
 
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ['product_name', 'price']
+    list_display = ['product_name', 'price', 'display_order']
+    list_editable = ['display_order']
+    ordering = ['display_order']
     filter_horizontal = ['color_variant', 'size_variant']
     inlines = [ProductImageAdmin]
 
