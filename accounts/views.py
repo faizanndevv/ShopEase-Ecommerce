@@ -379,13 +379,14 @@ def remove_cart_item(request, item_id):
 
 
 
+
 # ================= UPDATE CART QUANTITY (AJAX) =================
 
 @login_required(login_url='/accounts/login/')
 @require_POST
 def update_cart_quantity(request, item_id):
 
-    # Retrieve the CartItem with its related objects.
+    # Retrieve cart item and related objects.
     cart_item = get_object_or_404(
         CartItem.objects.select_related(
             'cart__coupon',
@@ -419,13 +420,29 @@ def update_cart_quantity(request, item_id):
             'message': 'Invalid quantity!'
         }, status=400)
 
-    # Update only the quantity column.
+    # Update quantity in database.
     cart_item.quantity = quantity
     cart_item.save(update_fields=['quantity'])
 
     cart = cart_item.cart
 
+    # Update the prefetched items for the navbar count.
+    cached_items = cart._prefetched_objects_cache.get(
+        'cart_items', []
+    )
+
+    for item in cached_items:
+        if item.pk == cart_item.pk:
+            item.quantity = quantity
+            break
+
+    # Calculate total quantity of all cart items.
+    cart_count = sum(
+        item.quantity for item in cached_items
+    )
+
     # Clear outdated prefetched cart items.
+    # KEEP THIS LINE: it prevents calculating the old cart total.
     cart._prefetched_objects_cache.pop('cart_items', None)
 
     # Calculate updated subtotal and cart total.
@@ -437,6 +454,7 @@ def update_cart_quantity(request, item_id):
         'quantity': cart_item.quantity,
         'subtotal': float(subtotal),
         'total': float(total),
+        'cart_count': cart_count,
         'message': 'Cart updated successfully!'
     })
 

@@ -227,6 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const cartTotal = document.getElementById('cart-total');
     const updateMessage = document.getElementById('cart-update-message');
     const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+    const cartCountDisplay = document.querySelector('.cart-count');
 
     if (!csrfInput || !cartTotal || !updateMessage) return;
 
@@ -251,6 +252,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const oldQuantity = parseInt(quantityDisplay.textContent);
         const oldSubtotal = Number(subtotalDisplay.dataset.value);
         const oldTotal = Number(cartTotal.dataset.value);
+        const oldCartCount = Number(cartCountDisplay.textContent);
 
         // Instant UI update
         const newSubtotal = (oldSubtotal / oldQuantity) * newQuantity;
@@ -258,6 +260,8 @@ document.addEventListener('DOMContentLoaded', function () {
         subtotalDisplay.textContent = 'Rs. ' + formatPrice(newSubtotal);
         cartTotal.textContent = 'Rs. ' + formatPrice(oldTotal + (newSubtotal - oldSubtotal));
 
+        // Update navbar count immediately without waiting for AJAX.
+        cartCountDisplay.textContent = Math.max(0, oldCartCount + (newQuantity - oldQuantity));
         increaseBtn.disabled = true;
         decreaseBtn.disabled = true;
         updateMessage.textContent = 'Saving...';
@@ -283,6 +287,7 @@ document.addEventListener('DOMContentLoaded', function () {
             quantityDisplay.textContent = data.quantity;
             subtotalDisplay.textContent = 'Rs. ' + formatPrice(data.subtotal);
             cartTotal.textContent = 'Rs. ' + formatPrice(data.total);
+            cartCountDisplay.textContent = data.cart_count;
 
             // Save updated values for next calculation
             subtotalDisplay.dataset.value = data.subtotal;
@@ -296,6 +301,7 @@ document.addEventListener('DOMContentLoaded', function () {
             quantityDisplay.textContent = oldQuantity;
             subtotalDisplay.textContent = 'Rs. ' + formatPrice(oldSubtotal);
             cartTotal.textContent = 'Rs. ' + formatPrice(oldTotal);
+            cartCountDisplay.textContent = oldCartCount;
             updateMessage.textContent = error.message;
 
         } finally {
