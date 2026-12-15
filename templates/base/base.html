@@ -738,6 +738,139 @@
 
 
 
+/* ================= AJAX PRICE FILTER STATUS ================= */
+
+.price-filter-status {
+    margin-top: 11px;
+    padding: 9px 8px 3px;
+    text-align: center;
+    color: var(--brand);
+}
+
+.price-filter-status[hidden] {
+    display: none !important;
+}
+
+.price-filter-status-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: var(--brand);
+}
+
+.price-filter-status-text i {
+    font-size: 13px;
+}
+
+.price-progress-track {
+    width: 100%;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #E4EAF8;
+}
+
+.price-progress-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--brand);
+    transition: width .45s ease;
+}
+
+.price-filter-status.is-loading .price-progress-fill {
+    animation: priceProgress 2.4s ease-in-out forwards;
+}
+
+.price-filter-status.is-found .price-progress-fill {
+    width: 100%;
+    background: var(--brand);
+}
+
+.price-filter-status.is-found .price-filter-status-text i {
+    color: var(--brand);
+}
+
+.price-filter-status.is-error .price-filter-status-text {
+    color: #dc3545;
+}
+
+.price-filter-status.is-error .price-progress-fill {
+    width: 100%;
+    background: #dc3545;
+}
+
+@keyframes priceProgress {
+    0%   { width: 8%; }
+    35%  { width: 42%; }
+    70%  { width: 68%; }
+    100% { width: 88%; }
+}
+
+/* ================= MOBILE PRICE FILTER ================= */
+
+@media (max-width: 991.98px) {
+    .price-filter {
+        width: 100%;
+        margin: 0 0 18px;
+        padding: 14px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(10, 34, 164, .05);
+    }
+
+    .price-filter-header {
+        margin-bottom: 13px;
+    }
+
+    .price-inputs {
+        gap: 10px;
+    }
+
+    .price-input-group {
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    .price-input-group label {
+        font-size: 12px;
+    }
+
+    .price-input-group input {
+        font-size: 16px;
+    }
+
+    .price-slider-container {
+        margin-top: 17px;
+    }
+
+    .price-range-labels {
+        font-size: 13px;
+    }
+
+    .price-filter-hint {
+        margin-top: 11px;
+        padding-top: 9px;
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .price-filter-status.is-loading .price-progress-fill {
+        animation: none;
+        width: 85%;
+    }
+
+    .price-progress-fill {
+        transition: none;
+    }
+}
+
+
 
     </style>
 
@@ -861,7 +994,10 @@
 
                 <!-- Existing account navigation, kept separate from the five main categories -->
 
-                {% if current_category_slug %}
+                <!-- Price filter desktop position -->
+<div id="priceFilterPlaceholder"></div>
+
+{% if current_category_slug %}
 
 <div class="price-filter"
      id="priceFilter"
@@ -945,9 +1081,30 @@
     </div>
 
     <div class="price-filter-hint">
-        <i class="fas fa-info-circle"></i>
-        <span>Drag the sliders or enter prices</span>
+    <i class="fas fa-info-circle"></i>
+    <span>Drag the sliders or enter prices</span>
+</div>
+
+<!-- AJAX FILTER LOADING STATUS -->
+<div
+    class="price-filter-status"
+    id="priceFilterStatus"
+    role="status"
+    aria-live="polite"
+    hidden
+>
+    <div class="price-filter-status-text">
+        <i class="fas fa-search" id="priceStatusIcon"></i>
+        <span id="priceStatusText">Finding Products...</span>
     </div>
+
+    <div class="price-progress-track">
+        <div
+            class="price-progress-fill"
+            id="priceProgressFill"
+        ></div>
+    </div>
+</div>
 
 </div>
 
@@ -1242,13 +1399,13 @@
 })();
 
 
+
 /* ================= AJAX PRICE FILTER ================= */
 
 (function () {
 
-    console.log('AJAX FILTER IIFE STARTED');
-
     const priceFilter = document.getElementById('priceFilter');
+
     const minSlider = document.getElementById('minPriceSlider');
     const maxSlider = document.getElementById('maxPriceSlider');
 
@@ -1260,12 +1417,12 @@
     const productResults = document.getElementById('productResults');
     const productCount = document.getElementById('categoryProductCount');
 
-    console.log('AJAX FILTER ELEMENT CHECK:', {
-        priceFilter: !!priceFilter,
-        minSlider: !!minSlider,
-        maxSlider: !!maxSlider,
-        productResults: !!productResults
-    });
+    const statusBox = document.getElementById('priceFilterStatus');
+    const statusText = document.getElementById('priceStatusText');
+    const statusIcon = document.getElementById('priceStatusIcon');
+
+    const placeholder = document.getElementById('priceFilterPlaceholder');
+    const pageContent = document.querySelector('.page-content');
 
     if (
         !priceFilter ||
@@ -1273,28 +1430,120 @@
         !maxSlider ||
         !productResults
     ) {
-        console.warn('AJAX FILTER STOPPED: Required element missing.');
         return;
     }
 
     const filterUrl = priceFilter.dataset.filterUrl;
 
     let filterTimer;
+    let statusTimer;
     let latestRequest = 0;
 
-    function filterProducts() {
+    /* ================= MOBILE PRICE FILTER POSITION ================= */
+
+    const mobileLayout = window.matchMedia('(max-width: 991.98px)');
+
+    function movePriceFilter() {
+
+        if (!placeholder || !pageContent) {
+            return;
+        }
+
+        if (mobileLayout.matches) {
+
+            // Show the same filter above category products on mobile.
+            pageContent.insertBefore(
+                priceFilter,
+                pageContent.firstChild
+            );
+
+        } else {
+
+            // Restore the original sidebar position on desktop.
+            placeholder.parentNode.insertBefore(
+                priceFilter,
+                placeholder.nextSibling
+            );
+
+        }
+    }
+
+    movePriceFilter();
+
+    if (mobileLayout.addEventListener) {
+        mobileLayout.addEventListener('change', movePriceFilter);
+    } else {
+        mobileLayout.addListener(movePriceFilter);
+    }
+
+    /* ================= LOADING STATUS ================= */
+
+    function showFinding() {
+
+        clearTimeout(statusTimer);
+
+        statusBox.hidden = false;
+
+        statusBox.classList.remove('is-found', 'is-error');
+        statusBox.classList.add('is-loading');
+
+        statusIcon.className = 'fas fa-search';
+        statusText.textContent = 'Finding Products...';
+    }
+
+    function showFound() {
+
+        statusBox.classList.remove('is-loading', 'is-error');
+        statusBox.classList.add('is-found');
+
+        statusIcon.className = 'fas fa-check-circle';
+        statusText.textContent = 'Products Found!';
+
+        statusTimer = setTimeout(function () {
+
+            statusBox.style.transition = 'opacity .3s ease';
+            statusBox.style.opacity = '0';
+
+            setTimeout(function () {
+
+                statusBox.hidden = true;
+                statusBox.style.opacity = '';
+                statusBox.style.transition = '';
+
+                statusBox.classList.remove('is-found');
+
+            }, 300);
+
+        }, 900);
+    }
+
+    function showError() {
+
+        statusBox.classList.remove('is-loading', 'is-found');
+        statusBox.classList.add('is-error');
+
+        statusIcon.className = 'fas fa-exclamation-circle';
+        statusText.textContent = 'Unable to find products. Please try again.';
+
+        statusTimer = setTimeout(function () {
+
+            statusBox.hidden = true;
+            statusBox.classList.remove('is-error');
+
+        }, 1800);
+    }
+
+    /* ================= FETCH PRODUCTS ================= */
+
+    function filterProducts(requestNumber) {
 
         const minPrice = minSlider.value;
         const maxPrice = maxSlider.value;
-
-        const requestNumber = ++latestRequest;
 
         const url =
             filterUrl +
             '?min_price=' + encodeURIComponent(minPrice) +
             '&max_price=' + encodeURIComponent(maxPrice);
-
-        console.log('AJAX REQUEST:', url);
 
         fetch(url, {
             method: 'GET',
@@ -1316,6 +1565,7 @@
 
         .then(function (data) {
 
+            // Ignore older responses.
             if (requestNumber !== latestRequest) {
                 return;
             }
@@ -1323,11 +1573,14 @@
             productResults.innerHTML = data.html;
 
             if (productCount) {
+
                 const count = Number(data.count);
 
                 productCount.textContent =
                     count + ' product' + (count === 1 ? '' : 's');
             }
+
+            showFound();
 
             console.log('AJAX FILTER SUCCESS:', data.count, 'products');
 
@@ -1336,27 +1589,37 @@
         .catch(function (error) {
 
             if (requestNumber === latestRequest) {
+
                 console.error('Price filter error:', error);
+
+                showError();
             }
 
         });
-
     }
+
+    /* ================= DEBOUNCE ================= */
 
     function scheduleFilter() {
 
         clearTimeout(filterTimer);
 
-        filterTimer = setTimeout(function () {
-            filterProducts();
-        }, 300);
+        // Invalidate older requests immediately.
+        const requestNumber = ++latestRequest;
 
+        showFinding();
+
+        filterTimer = setTimeout(function () {
+
+            filterProducts(requestNumber);
+
+        }, 300);
     }
+
+    /* ================= EVENT LISTENERS ================= */
 
     minSlider.addEventListener('input', scheduleFilter);
     maxSlider.addEventListener('input', scheduleFilter);
-
-    console.log('AJAX FILTER LISTENERS REGISTERED');
 
     if (minInput) {
         minInput.addEventListener('change', scheduleFilter);
