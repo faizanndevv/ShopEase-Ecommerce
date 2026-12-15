@@ -313,9 +313,9 @@
         <h3>
             {{ category.category_name }}
 
-            <small>
-                {{ products|length }} product{{ products|length|pluralize }}
-            </small>
+            <small id="categoryProductCount">
+    {{ products|length }} product{{ products|length|pluralize }}
+</small>
         </h3>
 
         <a href="/" class="back-link">
@@ -326,168 +326,174 @@
     </div>
 
 
+
+<!-- ================= AJAX PRODUCT RESULTS ================= -->
+
+<div id="productResults">
+
     {% if products %}
 
-    <!-- ================= PRODUCT GRID ================= -->
-    <div class="product-grid">
+        <!-- ================= PRODUCT GRID ================= -->
+        <div class="product-grid">
 
-        {% for product in products %}
+            {% for product in products %}
 
-        <article class="home-product-card">
+                <article class="home-product-card">
 
-            <!-- PRODUCT IMAGE -->
-            <a href="{% url 'get_product' product.slug %}"
-               class="product-image">
+                    <!-- PRODUCT IMAGE -->
+                    <a href="{% url 'get_product' product.slug %}"
+                       class="product-image">
 
-                <div class="product-image__inner">
+                        <div class="product-image__inner">
 
-                    {% if product.product_images.first %}
+                            {% if product.product_images.first %}
 
-                        <img src="{{ product.product_images.first.image.url }}"
-                             alt="{{ product.product_name }}"
-                             loading="lazy">
+                                <img src="{{ product.product_images.first.image.url }}"
+                                     alt="{{ product.product_name }}"
+                                     loading="lazy">
 
-                    {% else %}
+                            {% else %}
 
-                        <i class="fas fa-image fa-3x"></i>
+                                <i class="fas fa-image fa-3x"></i>
 
-                    {% endif %}
+                            {% endif %}
 
-                </div>
+                        </div>
 
-            </a>
-
-
-            <!-- PRODUCT INFORMATION -->
-            <div class="product-info">
-
-                <!-- PRODUCT NAME -->
-                <a href="{% url 'get_product' product.slug %}"
-                   class="product-name">
-
-                    {{ product.product_name }}
-
-                </a>
+                    </a>
 
 
-                <!-- PRODUCT RATING -->
-                <div class="product-rating" aria-label="Product rating">
+                    <!-- PRODUCT INFORMATION -->
+                    <div class="product-info">
 
-                    <span class="stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
-                    </span>
-
-                    {% if product.average_rating %}
-                        <strong>{{ product.average_rating }}</strong>
-                    {% endif %}
-
-                    {% if product.review_count %}
-                        <span>({{ product.review_count }})</span>
-                    {% endif %}
-
-                </div>
-
-
-                <!-- PRODUCT PRICE -->
-                <div class="product-price">
-                    Rs. {{ product.price }}/-
-                </div>
-
-
-                <!-- PRODUCTS WITH VARIANTS -->
-                {% if product.color_variant.exists or product.size_variant.exists %}
-
-                    <div class="product-actions">
-
+                        <!-- PRODUCT NAME -->
                         <a href="{% url 'get_product' product.slug %}"
-                           class="btn-shop btn-shop--primary">
+                           class="product-name">
 
-                            <i class="fas fa-sliders-h"></i>
-                            Choose Options
+                            {{ product.product_name }}
 
                         </a>
 
+
+                        <!-- PRODUCT RATING -->
+                        <div class="product-rating" aria-label="Product rating">
+
+                            <span class="stars">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </span>
+
+                            {% if product.average_rating %}
+                                <strong>{{ product.average_rating }}</strong>
+                            {% endif %}
+
+                            {% if product.review_count %}
+                                <span>({{ product.review_count }})</span>
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- PRODUCT PRICE -->
+                        <div class="product-price">
+                            Rs. {{ product.price }}/-
+                        </div>
+
+
+                        <!-- PRODUCTS WITH VARIANTS -->
+                        {% if product.color_variant.exists or product.size_variant.exists %}
+
+                            <div class="product-actions">
+
+                                <a href="{% url 'get_product' product.slug %}"
+                                   class="btn-shop btn-shop--primary">
+
+                                    <i class="fas fa-sliders-h"></i>
+                                    Choose Options
+
+                                </a>
+
+                            </div>
+
+
+                        <!-- PRODUCTS WITHOUT VARIANTS -->
+                        {% else %}
+
+                            <form method="post"
+                                  action="{% url 'add_to_cart' %}"
+                                  class="product-actions product-actions--horizontal">
+
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="product_id"
+                                       value="{{ product.uid }}">
+
+                                <input type="hidden"
+                                       name="quantity"
+                                       value="1">
+
+
+                                <!-- ADD TO CART -->
+                                <button type="submit"
+                                        name="action"
+                                        value="add"
+                                        class="btn-shop btn-shop--primary">
+
+                                    <i class="fas fa-shopping-cart"></i>
+                                    Cart
+
+                                </button>
+
+
+                                <!-- BUY NOW -->
+                                <button type="submit"
+                                        name="action"
+                                        value="buy_now"
+                                        class="btn-shop btn-shop--outline">
+
+                                    <i class="fas fa-bolt"></i>
+                                    Buy Now
+
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
                     </div>
 
+                </article>
 
-                <!-- PRODUCTS WITHOUT VARIANTS -->
-                {% else %}
+            {% endfor %}
 
-                    <form method="post"
-                          action="{% url 'add_to_cart' %}"
-                          class="product-actions product-actions--horizontal">
-
-                        {% csrf_token %}
-
-                        <input type="hidden"
-                               name="product_id"
-                               value="{{ product.uid }}">
-
-                        <input type="hidden"
-                               name="quantity"
-                               value="1">
-
-
-                        <!-- ADD TO CART -->
-                        <button type="submit"
-                                name="action"
-                                value="add"
-                                class="btn-shop btn-shop--primary">
-
-                            <i class="fas fa-shopping-cart"></i>
-                            Cart
-
-                        </button>
-
-
-                        <!-- BUY NOW -->
-                        <button type="submit"
-                                name="action"
-                                value="buy_now"
-                                class="btn-shop btn-shop--outline">
-
-                            <i class="fas fa-bolt"></i>
-                            Buy Now
-
-                        </button>
-
-                    </form>
-
-                {% endif %}
-
-            </div>
-
-        </article>
-
-        {% endfor %}
-
-    </div>
+        </div>
 
 
     {% else %}
 
-    <!-- ================= EMPTY PRODUCTS ================= -->
-    <div class="empty-products">
+        <!-- ================= EMPTY PRODUCTS ================= -->
+        <div class="empty-products">
 
-        <i class="fas fa-box-open"></i>
+            <i class="fas fa-box-open"></i>
 
-        <h5>
-            No products in {{ category.category_name }} yet
-        </h5>
+            <h5>
+                No products in {{ category.category_name }} yet
+            </h5>
 
-        <p>
-            Please check back soon, or
-            <a href="/">continue shopping</a>.
-        </p>
+            <p>
+                Please check back soon, or
+                <a href="/">continue shopping</a>.
+            </p>
 
-    </div>
+        </div>
 
     {% endif %}
 
 </div>
+
 
 {% endblock %}

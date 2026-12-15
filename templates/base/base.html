@@ -564,6 +564,181 @@
         @media (prefers-reduced-motion: reduce) {
             .shop-sidebar, .side-link { transition: none; }
         }
+
+
+/* ================= PRICE RANGE FILTER ================= */
+
+.price-filter {
+    margin: 12px 0 16px;
+    padding: 14px 12px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(10, 34, 164, .04);
+}
+
+.price-filter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-bottom: 14px;
+}
+
+.price-filter-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+.price-filter-title i {
+    font-size: 17px;
+}
+
+.price-clear {
+    padding: 3px 0;
+    border: 0;
+    background: transparent;
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.price-clear:hover {
+    color: #0066cc;
+    text-decoration: underline;
+}
+
+.price-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.price-input-group {
+    min-width: 0;
+    padding: 9px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.price-input-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.price-input-group input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--brand);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.price-slider-container {
+    position: relative;
+    height: 28px;
+    margin: 15px 3px 5px;
+}
+
+.price-slider-track {
+    position: absolute;
+    top: 11px;
+    left: 0;
+    right: 0;
+    height: 6px;
+    border-radius: 10px;
+    background: linear-gradient(
+        to right,
+        #e4eaf8 0%,
+        #0A22A4 0%,
+        #0A22A4 100%,
+        #e4eaf8 100%
+    );
+}
+
+.price-slider-container input[type="range"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    background: none;
+    pointer-events: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.price-slider-container input[type="range"]::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--white);
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: grab;
+    pointer-events: auto;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.price-slider-container input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--white);
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: grab;
+    pointer-events: auto;
+}
+
+.price-range-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.price-filter-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.price-filter-hint i {
+    color: var(--brand);
+}
+
+@media (max-width: 991.98px) {
+    .price-filter {
+        margin-top: 12px;
+    }
+}
+
+
+
+
     </style>
 
     {% block extra_css %}{% endblock %}
@@ -685,6 +860,99 @@
 
 
                 <!-- Existing account navigation, kept separate from the five main categories -->
+
+                {% if current_category_slug %}
+
+<div class="price-filter"
+     id="priceFilter"
+     data-filter-url="{% url 'filter_category_products' current_category_slug %}">
+
+    <div class="price-filter-header">
+        <div class="price-filter-title">
+            <i class="fas fa-filter"></i>
+            <span>Filter by price</span>
+        </div>
+
+        <button type="button" class="price-clear" id="clearPrice">
+            Clear all
+        </button>
+    </div>
+
+    <div class="price-inputs">
+
+        <div class="price-input-group">
+            <label for="minPriceInput">Minimum price</label>
+
+            <input
+                type="number"
+                id="minPriceInput"
+                value="{{ category_min_price|default:0 }}"
+                min="{{ category_min_price|default:0 }}"
+                max="{{ category_max_price|default:0 }}"
+                step="100"
+            >
+        </div>
+
+        <div class="price-input-group">
+            <label for="maxPriceInput">Maximum price</label>
+
+            <input
+                type="number"
+                id="maxPriceInput"
+                value="{{ category_max_price|default:0 }}"
+                min="{{ category_min_price|default:0 }}"
+                max="{{ category_max_price|default:0 }}"
+                step="100"
+            >
+        </div>
+
+    </div>
+
+    <div class="price-slider-container">
+
+        <div class="price-slider-track" id="priceSliderTrack"></div>
+
+        <input
+            type="range"
+            id="minPriceSlider"
+            min="{{ category_min_price|default:0 }}"
+            max="{{ category_max_price|default:0 }}"
+            step="100"
+            value="{{ category_min_price|default:0 }}"
+            aria-label="Minimum price slider"
+        >
+
+        <input
+            type="range"
+            id="maxPriceSlider"
+            min="{{ category_min_price|default:0 }}"
+            max="{{ category_max_price|default:0 }}"
+            step="100"
+            value="{{ category_max_price|default:0 }}"
+            aria-label="Maximum price slider"
+        >
+
+    </div>
+
+    <div class="price-range-labels">
+        <span id="minPriceLabel">
+            Rs. {{ category_min_price|default:0|floatformat:0 }}
+        </span>
+
+        <span id="maxPriceLabel">
+            Rs. {{ category_max_price|default:0|floatformat:0 }}
+        </span>
+    </div>
+
+    <div class="price-filter-hint">
+        <i class="fas fa-info-circle"></i>
+        <span>Drag the sliders or enter prices</span>
+    </div>
+
+</div>
+
+{% endif %}
+
                 <p class="side-heading">My Account</p>
 
                 <ul class="side-menu secondary">
@@ -819,56 +1087,295 @@
 
     </footer>
 
-    <!-- JAVASCRIPT -->
-    <script src="{% static 'js/jquery-2.0.0.min.js' %}"></script>
-    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-    <script src="{% static 'js/script.js' %}"></script>
+   
+<!-- JAVASCRIPT -->
 
-    <script>
-        (function () {
-            var sidebar = document.getElementById('shopSidebar');
-            var menuBtn = document.getElementById('menuBtn');
-            var backdrop = document.getElementById('sidebarBackdrop');
-            var mobile = window.matchMedia('(max-width: 991.98px)');
+<script src="{% static 'js/jquery-2.0.0.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 
-            function setOpen(open) {
-                sidebar.classList.toggle('is-open', open);
-                menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                backdrop.classList.toggle('show', open);
-                document.body.classList.toggle('sidebar-locked', open);
+<script>
+
+/* ================= SIDEBAR & TOAST ================= */
+
+(function () {
+    var sidebar = document.getElementById('shopSidebar');
+    var menuBtn = document.getElementById('menuBtn');
+    var backdrop = document.getElementById('sidebarBackdrop');
+    var mobile = window.matchMedia('(max-width: 991.98px)');
+
+    function setOpen(open) {
+        sidebar.classList.toggle('is-open', open);
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        backdrop.classList.toggle('show', open);
+        document.body.classList.toggle('sidebar-locked', open);
+    }
+
+    menuBtn.addEventListener('click', function () {
+        setOpen(!sidebar.classList.contains('is-open'));
+    });
+
+    backdrop.addEventListener('click', function () {
+        setOpen(false);
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            setOpen(false);
+        }
+    });
+
+    sidebar.addEventListener('click', function (e) {
+        if (mobile.matches && e.target.closest('a')) {
+            setOpen(false);
+        }
+    });
+
+    if (mobile.addEventListener) {
+        mobile.addEventListener('change', function () {
+            setOpen(false);
+        });
+    } else {
+        mobile.addListener(function () {
+            setOpen(false);
+        });
+    }
+
+    var stack = document.querySelector('.toast-stack');
+
+    if (stack) {
+        setTimeout(function () {
+            stack.style.transition = 'opacity .3s ease';
+            stack.style.opacity = '0';
+
+            setTimeout(function () {
+                stack.remove();
+            }, 350);
+        }, 3500);
+    }
+})();
+
+
+/* ================= PRICE FILTER ================= */
+
+(function () {
+    const minInput = document.getElementById('minPriceInput');
+    const maxInput = document.getElementById('maxPriceInput');
+
+    const minSlider = document.getElementById('minPriceSlider');
+    const maxSlider = document.getElementById('maxPriceSlider');
+
+    const sliderTrack = document.getElementById('priceSliderTrack');
+
+    const minLabel = document.getElementById('minPriceLabel');
+    const maxLabel = document.getElementById('maxPriceLabel');
+
+    const clearButton = document.getElementById('clearPrice');
+
+    if (!minInput || !maxInput || !minSlider || !maxSlider) {
+        return;
+    }
+
+    const MIN_LIMIT = Number(minSlider.min);
+    const MAX_LIMIT = Number(maxSlider.max);
+
+    function formatPrice(value) {
+        return 'Rs. ' + Number(value).toLocaleString('en-PK');
+    }
+
+    function updatePriceRange() {
+        let minValue = Number(minSlider.value);
+        let maxValue = Number(maxSlider.value);
+
+        if (minValue >= maxValue) {
+            minValue = maxValue - Number(minSlider.step);
+            minSlider.value = minValue;
+        }
+
+        minInput.value = minValue;
+        maxInput.value = maxValue;
+
+        if (minLabel) minLabel.textContent = formatPrice(minValue);
+        if (maxLabel) maxLabel.textContent = formatPrice(maxValue);
+
+        if (sliderTrack) {
+            const range = MAX_LIMIT - MIN_LIMIT;
+
+            const left = ((minValue - MIN_LIMIT) / range) * 100;
+            const right = ((maxValue - MIN_LIMIT) / range) * 100;
+
+            sliderTrack.style.left = left + '%';
+            sliderTrack.style.width = (right - left) + '%';
+        }
+    }
+
+    minSlider.addEventListener('input', updatePriceRange);
+    maxSlider.addEventListener('input', updatePriceRange);
+
+    minInput.addEventListener('change', function () {
+        let value = Number(this.value);
+
+        value = Math.max(MIN_LIMIT, Math.min(value, Number(maxSlider.value) - 1));
+
+        minSlider.value = value;
+        updatePriceRange();
+    });
+
+    maxInput.addEventListener('change', function () {
+        let value = Number(this.value);
+
+        value = Math.min(MAX_LIMIT, Math.max(value, Number(minSlider.value) + 1));
+
+        maxSlider.value = value;
+        updatePriceRange();
+    });
+
+    if (clearButton) {
+        clearButton.addEventListener('click', function () {
+            minSlider.value = MIN_LIMIT;
+            maxSlider.value = MAX_LIMIT;
+
+            updatePriceRange();
+        });
+    }
+
+    updatePriceRange();
+})();
+
+
+/* ================= AJAX PRICE FILTER ================= */
+
+(function () {
+
+    console.log('AJAX FILTER IIFE STARTED');
+
+    const priceFilter = document.getElementById('priceFilter');
+    const minSlider = document.getElementById('minPriceSlider');
+    const maxSlider = document.getElementById('maxPriceSlider');
+
+    const minInput = document.getElementById('minPriceInput');
+    const maxInput = document.getElementById('maxPriceInput');
+
+    const clearButton = document.getElementById('clearPrice');
+
+    const productResults = document.getElementById('productResults');
+    const productCount = document.getElementById('categoryProductCount');
+
+    console.log('AJAX FILTER ELEMENT CHECK:', {
+        priceFilter: !!priceFilter,
+        minSlider: !!minSlider,
+        maxSlider: !!maxSlider,
+        productResults: !!productResults
+    });
+
+    if (
+        !priceFilter ||
+        !minSlider ||
+        !maxSlider ||
+        !productResults
+    ) {
+        console.warn('AJAX FILTER STOPPED: Required element missing.');
+        return;
+    }
+
+    const filterUrl = priceFilter.dataset.filterUrl;
+
+    let filterTimer;
+    let latestRequest = 0;
+
+    function filterProducts() {
+
+        const minPrice = minSlider.value;
+        const maxPrice = maxSlider.value;
+
+        const requestNumber = ++latestRequest;
+
+        const url =
+            filterUrl +
+            '?min_price=' + encodeURIComponent(minPrice) +
+            '&max_price=' + encodeURIComponent(maxPrice);
+
+        console.log('AJAX REQUEST:', url);
+
+        fetch(url, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin'
+        })
+
+        .then(function (response) {
+
+            if (!response.ok) {
+                throw new Error('Unable to filter products.');
             }
 
-            menuBtn.addEventListener('click', function () {
-                setOpen(!sidebar.classList.contains('is-open'));
-            });
-            backdrop.addEventListener('click', function () { setOpen(false); });
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') { setOpen(false); }
-            });
-            sidebar.addEventListener('click', function (e) {
-                if (mobile.matches && e.target.closest('a')) { setOpen(false); }
-            });
+            return response.json();
 
-            /* Reset when crossing back to the desktop layout */
-            if (mobile.addEventListener) {
-                mobile.addEventListener('change', function () { setOpen(false); });
-            } else {
-                mobile.addListener(function () { setOpen(false); });
+        })
+
+        .then(function (data) {
+
+            if (requestNumber !== latestRequest) {
+                return;
             }
 
-            /* Auto-dismiss Django messages */
-            var stack = document.querySelector('.toast-stack');
-            if (stack) {
-                setTimeout(function () {
-                    stack.style.transition = 'opacity .3s ease';
-                    stack.style.opacity = '0';
-                    setTimeout(function () { stack.remove(); }, 350);
-                }, 3500);
-            }
-        })();
-    </script>
+            productResults.innerHTML = data.html;
 
-    {% block extra_js %}{% endblock %}
+            if (productCount) {
+                const count = Number(data.count);
+
+                productCount.textContent =
+                    count + ' product' + (count === 1 ? '' : 's');
+            }
+
+            console.log('AJAX FILTER SUCCESS:', data.count, 'products');
+
+        })
+
+        .catch(function (error) {
+
+            if (requestNumber === latestRequest) {
+                console.error('Price filter error:', error);
+            }
+
+        });
+
+    }
+
+    function scheduleFilter() {
+
+        clearTimeout(filterTimer);
+
+        filterTimer = setTimeout(function () {
+            filterProducts();
+        }, 300);
+
+    }
+
+    minSlider.addEventListener('input', scheduleFilter);
+    maxSlider.addEventListener('input', scheduleFilter);
+
+    console.log('AJAX FILTER LISTENERS REGISTERED');
+
+    if (minInput) {
+        minInput.addEventListener('change', scheduleFilter);
+    }
+
+    if (maxInput) {
+        maxInput.addEventListener('change', scheduleFilter);
+    }
+
+    if (clearButton) {
+        clearButton.addEventListener('click', scheduleFilter);
+    }
+
+})();
+
+</script>
+
+{% block extra_js %}{% endblock %}
+
 
 </body>
 </html>

@@ -1,0 +1,162 @@
+
+{% if products %}
+
+    <!-- ================= PRODUCT GRID ================= -->
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        <article class="home-product-card">
+
+            <!-- PRODUCT IMAGE -->
+            <a href="{% url 'get_product' product.slug %}"
+               class="product-image">
+
+                <div class="product-image__inner">
+
+                    {% if product.filter_images %}
+
+                        <img src="{{ product.filter_images.0.image.url }}"
+                             alt="{{ product.product_name }}"
+                             loading="lazy">
+
+                    {% else %}
+
+                        <i class="fas fa-image fa-3x"></i>
+
+                    {% endif %}
+
+                </div>
+
+            </a>
+
+
+            <!-- PRODUCT INFORMATION -->
+            <div class="product-info">
+
+                <!-- PRODUCT NAME -->
+                <a href="{% url 'get_product' product.slug %}"
+                   class="product-name">
+
+                    {{ product.product_name }}
+
+                </a>
+
+
+                <!-- PRODUCT RATING -->
+                <div class="product-rating" aria-label="Product rating">
+
+                    <span class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </span>
+
+                    {% if product.average_rating %}
+                        <strong>{{ product.average_rating }}</strong>
+                    {% endif %}
+
+                    {% if product.review_count %}
+                        <span>({{ product.review_count }})</span>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- PRODUCT PRICE -->
+                <div class="product-price">
+                    Rs. {{ product.price }}/-
+                </div>
+
+
+                <!-- PRODUCTS WITH VARIANTS -->
+                {% if product.filter_colors or product.filter_sizes %}
+
+                    <div class="product-actions">
+
+                        <a href="{% url 'get_product' product.slug %}"
+                           class="btn-shop btn-shop--primary">
+
+                            <i class="fas fa-sliders-h"></i>
+                            Choose Options
+
+                        </a>
+
+                    </div>
+
+
+                <!-- PRODUCTS WITHOUT VARIANTS -->
+                {% else %}
+
+                    <form method="post"
+                          action="{% url 'add_to_cart' %}"
+                          class="product-actions product-actions--horizontal">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="product_id"
+                               value="{{ product.uid }}">
+
+                        <input type="hidden"
+                               name="quantity"
+                               value="1">
+
+
+                        <!-- ADD TO CART -->
+                        <button type="submit"
+                                name="action"
+                                value="add"
+                                class="btn-shop btn-shop--primary">
+
+                            <i class="fas fa-shopping-cart"></i>
+                            Cart
+
+                        </button>
+
+
+                        <!-- BUY NOW -->
+                        <button type="submit"
+                                name="action"
+                                value="buy_now"
+                                class="btn-shop btn-shop--outline">
+
+                            <i class="fas fa-bolt"></i>
+                            Buy Now
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+
+{% else %}
+
+    <!-- ================= EMPTY PRODUCTS ================= -->
+    <div class="empty-products">
+
+        <i class="fas fa-box-open"></i>
+
+        <h5>
+            No products found in this price range
+        </h5>
+
+        <p>
+            Try adjusting your price filter, or
+            <a href="/">continue shopping</a>.
+        </p>
+
+    </div>
+
+{% endif %}
