@@ -43,26 +43,34 @@
                 </a>
 
 
-                <!-- PRODUCT RATING -->
-                <div class="product-rating" aria-label="Product rating">
+                <!-- ================= DYNAMIC PRODUCT RATING ================= -->
+<div class="product-rating" aria-label="Product rating">
 
-                    <span class="stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
-                    </span>
+    {% if product.review_count %}
 
-                    {% if product.average_rating %}
-                        <strong>{{ product.average_rating }}</strong>
-                    {% endif %}
+        {% widthratio product.average_rating 5 100 as rating_percent %}
 
-                    {% if product.review_count %}
-                        <span>({{ product.review_count }})</span>
-                    {% endif %}
+        <span class="stars"
+              aria-label="{{ product.average_rating|floatformat:1 }} out of 5 stars">
 
-                </div>
+            <span style="background: linear-gradient(to right, #f5a623 {{ rating_percent }}%, #D5D9E2 {{ rating_percent }}%); -webkit-background-clip: text; background-clip: text; color: transparent;">
+                ★★★★★
+            </span>
+
+        </span>
+
+        <strong>{{ product.average_rating|floatformat:1 }}</strong>
+
+        <span>({{ product.review_count }})</span>
+
+    {% else %}
+
+        <span class="text-muted">No ratings yet</span>
+
+    {% endif %}
+
+</div>
+<!-- ================= RATING END ================= -->
 
 
                 <!-- PRODUCT PRICE -->

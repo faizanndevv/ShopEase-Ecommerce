@@ -168,11 +168,6 @@ class CartItem(BaseModel):
         return self.product.product_name
 
 
-
-
-
-
-
 # ================= PAYMENT MODEL =================
 
 class Payment(BaseModel):
@@ -229,8 +224,6 @@ class Payment(BaseModel):
 
     def __str__(self):
         return f"Payment #{self.pk} - {self.status}"
-
-
 
 
 # ================= ADDRESS MODEL =================

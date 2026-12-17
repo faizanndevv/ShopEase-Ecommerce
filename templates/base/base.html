@@ -1082,7 +1082,7 @@
                 value="{{ category_min_price|default:0 }}"
                 min="{{ category_min_price|default:0 }}"
                 max="{{ category_max_price|default:0 }}"
-                step="100"
+                step="1"
             >
         </div>
 
@@ -1095,7 +1095,7 @@
                 value="{{ category_max_price|default:0 }}"
                 min="{{ category_min_price|default:0 }}"
                 max="{{ category_max_price|default:0 }}"
-                step="100"
+                step="1"
             >
         </div>
 
@@ -1110,7 +1110,7 @@
             id="minPriceSlider"
             min="{{ category_min_price|default:0 }}"
             max="{{ category_max_price|default:0 }}"
-            step="100"
+            step="1"
             value="{{ category_min_price|default:0 }}"
             aria-label="Minimum price slider"
         >
@@ -1120,7 +1120,7 @@
             id="maxPriceSlider"
             min="{{ category_min_price|default:0 }}"
             max="{{ category_max_price|default:0 }}"
-            step="100"
+            step="1"
             value="{{ category_max_price|default:0 }}"
             aria-label="Maximum price slider"
         >
@@ -1397,13 +1397,8 @@
     }
 
     function updatePriceRange() {
-        let minValue = Number(minSlider.value);
-        let maxValue = Number(maxSlider.value);
-
-        if (minValue >= maxValue) {
-            minValue = maxValue - Number(minSlider.step);
-            minSlider.value = minValue;
-        }
+        const minValue = Number(minSlider.value);
+        const maxValue = Number(maxSlider.value);
 
         minInput.value = minValue;
         maxInput.value = maxValue;
@@ -1414,8 +1409,13 @@
         if (sliderTrack) {
             const range = MAX_LIMIT - MIN_LIMIT;
 
-            const left = ((minValue - MIN_LIMIT) / range) * 100;
-            const right = ((maxValue - MIN_LIMIT) / range) * 100;
+            const left = range > 0
+                ? ((minValue - MIN_LIMIT) / range) * 100
+                : 0;
+
+            const right = range > 0
+                ? ((maxValue - MIN_LIMIT) / range) * 100
+                : 100;
 
             sliderTrack.style.left = left + '%';
             sliderTrack.style.width = (right - left) + '%';
@@ -1447,7 +1447,6 @@
         clearButton.addEventListener('click', function () {
             minSlider.value = MIN_LIMIT;
             maxSlider.value = MAX_LIMIT;
-
             updatePriceRange();
         });
     }
@@ -1455,6 +1454,90 @@
     updatePriceRange();
 })();
 
+/* ================= PRICE FILTER ================= */
+
+(function () {
+    const minInput = document.getElementById('minPriceInput');
+    const maxInput = document.getElementById('maxPriceInput');
+
+    const minSlider = document.getElementById('minPriceSlider');
+    const maxSlider = document.getElementById('maxPriceSlider');
+
+    const sliderTrack = document.getElementById('priceSliderTrack');
+
+    const minLabel = document.getElementById('minPriceLabel');
+    const maxLabel = document.getElementById('maxPriceLabel');
+
+    const clearButton = document.getElementById('clearPrice');
+
+    if (!minInput || !maxInput || !minSlider || !maxSlider) {
+        return;
+    }
+
+    const MIN_LIMIT = Number(minSlider.min);
+    const MAX_LIMIT = Number(maxSlider.max);
+
+    function formatPrice(value) {
+        return 'Rs. ' + Number(value).toLocaleString('en-PK');
+    }
+
+    function updatePriceRange() {
+        const minValue = Number(minSlider.value);
+        const maxValue = Number(maxSlider.value);
+
+        minInput.value = minValue;
+        maxInput.value = maxValue;
+
+        if (minLabel) minLabel.textContent = formatPrice(minValue);
+        if (maxLabel) maxLabel.textContent = formatPrice(maxValue);
+
+        if (sliderTrack) {
+            const range = MAX_LIMIT - MIN_LIMIT;
+
+            const left = range > 0
+                ? ((minValue - MIN_LIMIT) / range) * 100
+                : 0;
+
+            const right = range > 0
+                ? ((maxValue - MIN_LIMIT) / range) * 100
+                : 100;
+
+            sliderTrack.style.left = left + '%';
+            sliderTrack.style.width = (right - left) + '%';
+        }
+    }
+
+    minSlider.addEventListener('input', updatePriceRange);
+    maxSlider.addEventListener('input', updatePriceRange);
+
+    minInput.addEventListener('change', function () {
+        let value = Number(this.value);
+
+        value = Math.max(MIN_LIMIT, Math.min(value, Number(maxSlider.value) - 1));
+
+        minSlider.value = value;
+        updatePriceRange();
+    });
+
+    maxInput.addEventListener('change', function () {
+        let value = Number(this.value);
+
+        value = Math.min(MAX_LIMIT, Math.max(value, Number(minSlider.value) + 1));
+
+        maxSlider.value = value;
+        updatePriceRange();
+    });
+
+    if (clearButton) {
+        clearButton.addEventListener('click', function () {
+            minSlider.value = MIN_LIMIT;
+            maxSlider.value = MAX_LIMIT;
+            updatePriceRange();
+        });
+    }
+
+    updatePriceRange();
+})();
 
 
 /* ================= AJAX PRICE FILTER ================= */

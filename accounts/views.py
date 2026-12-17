@@ -7,7 +7,7 @@ from django.http import HttpResponseRedirect, HttpResponse, request
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 
-from products.models import Product, ColorVariant, SizeVariant, Coupon
+from products.models import Product, ColorVariant, SizeVariant, Coupon, ProductReview
 from .models import Profile, Cart, CartItem, Payment, Address
 from django.contrib.auth.decorators import login_required
 
@@ -901,12 +901,33 @@ def payment_success(request):
         print("PAYMENT AMOUNT:", payment.amount)
         print("PAYMENT STATUS:", payment.status)
 
-        # Display the verified payment on the success page.
+                # Get unique products from the verified paid cart.
+        # Multiple variants of the same product should show only once.
+        purchased_items = []
+        seen_product_ids = set()
+
+        for item in cart.cart_items.select_related('product').all():
+
+            if item.product_id in seen_product_ids:
+                continue
+
+            seen_product_ids.add(item.product_id)
+
+            # Load this customer's existing review, if available.
+            item.user_review = ProductReview.objects.filter(
+                product_id=item.product_id,
+                user=request.user
+            ).first()
+
+            purchased_items.append(item)
+
+        # Display the verified payment and purchased products.
         return render(
             request,
             'accounts/payment_success.html',
             {
                 'payment': payment,
+                'purchased_items': purchased_items,
             }
         )
 

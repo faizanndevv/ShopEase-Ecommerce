@@ -29,7 +29,14 @@
 .product-detail-card .content-body{padding:23px 26px}
 .product-title{color:#101B46;font-size:23px;font-weight:750;line-height:1.35;letter-spacing:-.5px;margin:0 0 7px}
 .product-rating{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:14px}
-.rating-stars{color:#F5A623;font-size:14px;letter-spacing:1px}
+
+.rating-stars,
+.rating-stars i {
+    color: #FFB000 !important;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
 .rating-text{color:#778196;font-size:12px}
 .product-description-heading{color:#101B46;font-size:14px;font-weight:700;margin-bottom:6px}
 .product-description{color:#647087;font-size:12.5px;line-height:1.6;margin-bottom:13px;overflow-wrap:anywhere}
@@ -90,19 +97,118 @@
 @media(max-width:350px){
 .add-cart-btn{flex:0 0 100%}
 }
+
+/* ================= CUSTOMER REVIEWS ================= */
+
+.review-star-input {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    width: fit-content;
+}
+
+.review-star-input input {
+    display: none;
+}
+
+.review-star-input label {
+    color: #D5D9E2;
+    font-size: 30px;
+    cursor: pointer;
+    margin-right: 4px;
+}
+
+.review-star-input input:checked ~ label,
+.review-star-input label:hover,
+.review-star-input label:hover ~ label {
+    color: #FFB000;
+}
+
+.rating-stars,
+.review-display-stars {
+    color: #FFB000;
+}
+
+.review-display-stars {
+    font-size: 17px;
+    margin: 5px 0;
+}
+
+.review-display-stars .empty-star {
+    color: #D5D9E2;
+}
+
+.review-item p {
+    color: #647087;
+    line-height: 1.6;
+    margin-top: 5px;
+}
+
+.rating-stars {
+    color: #FFB000;
+    letter-spacing: 2px;
+}
+
+.rating-stars .empty-star {
+    color: #D5D9E2;
+}
+
+.review-display-stars {
+    font-size: 15px;
+}
+
+
+/* ================= REVIEW SUBMIT BUTTON ================= */
+
+#submitReviewBtn {
+    min-width: 145px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 20px;
+    background: #0A22A4;
+    color: #fff;
+    border: 1px solid #0A22A4;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+    transition: all 0.25s ease;
+    box-shadow: 0 3px 9px rgba(10, 34, 164, 0.12);
+}
+
+#submitReviewBtn:hover {
+    background: #00DDEB;
+    border-color: #00DDEB;
+    color: #0A22A4;
+    transform: translateY(-2px);
+}
+
+#submitReviewBtn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(10, 34, 164, 0.15);
+}
+
+#submitReviewBtn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
 </style>
 
 
 <section class="section-content product-detail-section">
     <div class="container-fluid">
+
+        <!-- ================= PRODUCT DETAIL CARD ================= -->
         <div class="card product-detail-card">
             <div class="row no-gutters">
 
-                <!-- ================= PRODUCT GALLERY ================= -->
+                <!-- PRODUCT GALLERY -->
                 <aside class="col-lg-6 col-md-6">
                     <article class="gallery-wrap">
-
-                        <!-- THUMBNAILS -->
                         <div class="thumbs-wrap">
                             {% for image in product.product_images.all %}
                             <a href="{{ image.image.url }}" class="item-thumb">
@@ -111,7 +217,6 @@
                             {% endfor %}
                         </div>
 
-                        <!-- MAIN IMAGE -->
                         <div class="img-big-wrap">
                             {% if product.product_images.first %}
                             <div>
@@ -120,44 +225,32 @@
                                 </a>
                             </div>
                             {% else %}
-                            <div class="d-flex align-items-center justify-content-center text-muted">
-                                No image available
-                            </div>
+                            <div class="d-flex align-items-center justify-content-center text-muted">No image available</div>
                             {% endif %}
                         </div>
-
                     </article>
                 </aside>
 
-
-                <!-- ================= PRODUCT INFORMATION ================= -->
+                <!-- PRODUCT INFORMATION -->
                 <main class="col-lg-6 col-md-6 border-left">
                     <article class="content-body">
 
-                        <!-- PRODUCT NAME -->
                         <h2 class="product-title">{{ product.product_name }}</h2>
 
-                        <!-- RATINGS -->
-                        <div class="product-rating">
-                            <span class="rating-stars">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star-half-alt"></i>
-                            </span>
-                            <span class="rating-text">132 reviews</span>
-                            <span class="rating-text">
-                                <i class="fas fa-clipboard-check text-success"></i>
-                                154 orders
-                            </span>
+                        <!-- DYNAMIC PRODUCT RATING -->
+                        <div class="rating-wrap my-3">
+                            {% if review_count %}
+                                <span class="rating-stars" data-rating="{{ average_rating }}"></span>
+                                <strong>{{ average_rating|floatformat:1 }}</strong>
+                                <small class="label-rating text-muted">({{ review_count }} reviews)</small>
+                            {% else %}
+                                <span class="rating-text">No ratings yet</span>
+                            {% endif %}
                         </div>
 
-                        <!-- DESCRIPTION -->
                         <h6 class="product-description-heading">Product Details</h6>
                         <p class="product-description">{{ product.product_description }}</p>
 
-                        <!-- PRODUCT INFORMATION -->
                         <dl class="row product-meta">
                             <dt class="col-sm-4">Model#</dt>
                             <dd class="col-sm-8">{{ product.model_number|default:"Odsy-1000" }}</dd>
@@ -174,20 +267,13 @@
                         <!-- PRICE -->
                         <div class="product-price-box">
                             <span class="product-price">
-                                Rs.
-                                {% if updated_price %}
-                                    {{ updated_price }}
-                                {% else %}
-                                    {{ product.price }}
-                                {% endif %}
+                                Rs. {% if updated_price %}{{ updated_price }}{% else %}{{ product.price }}{% endif %}
                             </span>
                         </div>
 
-                        <!-- ================= ADD TO CART FORM ================= -->
+                        <!-- ADD TO CART FORM -->
                         <form method="POST" action="{% url 'add_to_cart' %}">
-
                             {% csrf_token %}
-
                             <input type="hidden" name="product_id" value="{{ product.pk }}">
                             <input type="hidden" name="quantity" value="1">
 
@@ -198,13 +284,10 @@
                                 <div class="variant-options">
                                     {% for size in product.size_variant.all %}
                                     <label class="custom-control custom-radio">
-                                        <input type="radio"
-                                               name="size_variant"
-                                               value="{{ size.pk }}"
-                                               onchange="get_correct_price('size', '{{ size.size_name }}')"
-                                               {% if selected_size == size.size_name or not selected_size and forloop.first %}checked{% endif %}
-                                               class="custom-control-input"
-                                               required>
+                                        <input type="radio" name="size_variant" value="{{ size.pk }}"
+                                            onchange="get_correct_price('size', '{{ size.size_name }}')"
+                                            {% if selected_size == size.size_name or not selected_size and forloop.first %}checked{% endif %}
+                                            class="custom-control-input" required>
                                         <span class="custom-control-label">{{ size.size_name }}</span>
                                     </label>
                                     {% endfor %}
@@ -219,13 +302,10 @@
                                 <div class="variant-options">
                                     {% for color in product.color_variant.all %}
                                     <label class="custom-control custom-radio">
-                                        <input type="radio"
-                                               name="color_variant"
-                                               value="{{ color.pk }}"
-                                               onchange="get_correct_price('color', '{{ color.color_name }}')"
-                                               {% if selected_color == color.color_name or not selected_color and forloop.first %}checked{% endif %}
-                                               class="custom-control-input"
-                                               required>
+                                        <input type="radio" name="color_variant" value="{{ color.pk }}"
+                                            onchange="get_correct_price('color', '{{ color.color_name }}')"
+                                            {% if selected_color == color.color_name or not selected_color and forloop.first %}checked{% endif %}
+                                            class="custom-control-input" required>
                                         <span class="custom-control-label">{{ color.color_name }}</span>
                                     </label>
                                     {% endfor %}
@@ -233,14 +313,12 @@
                             </div>
                             {% endif %}
 
-                            <!-- ADD TO CART -->
                             <div class="purchase-row">
                                 <button type="submit" class="btn add-cart-btn">
                                     <span>Add to Cart</span>
                                     <i class="fas fa-shopping-cart"></i>
                                 </button>
                             </div>
-
                         </form>
 
                     </article>
@@ -248,9 +326,109 @@
 
             </div>
         </div>
+
+        <!-- ================= CUSTOMER REVIEWS ================= -->
+        <section class="card mt-4 mb-4" id="customer-reviews">
+            <div class="card-body">
+
+                <h4 class="mb-4">Customer Reviews</h4>
+
+                <!-- REVIEW SUMMARY -->
+                <div class="review-summary mb-4">
+                    {% if review_count %}
+                        <h3>{{ average_rating|floatformat:1 }} / 5</h3>
+                        <span class="rating-stars" data-rating="{{ average_rating }}"></span>
+                        <p class="text-muted">Based on {{ review_count }} customer reviews</p>
+                    {% else %}
+                        <p class="text-muted">No reviews yet. Be the first to review this product!</p>
+                    {% endif %}
+                </div>
+
+                <hr>
+
+                <!-- REVIEW FORM -->
+                <div class="review-form-section mb-4">
+                    {% if user.is_authenticated %}
+
+                        <h5 class="mb-3">
+                            {% if user_review %}Update Your Review{% else %}Write a Review{% endif %}
+                        </h5>
+
+                        <form id="productReviewForm" method="POST" action="{% url 'submit_product_review' product.slug %}">
+                            {% csrf_token %}
+
+                            <!-- STAR RATING -->
+                            <div class="form-group">
+                                <label class="d-block">Your Rating</label>
+                                <div class="review-star-input">
+                                    {% for star in "54321" %}
+                                    <input type="radio" id="rating{{ star }}" name="rating" value="{{ star }}"
+                                        {% if user_review and user_review.rating|stringformat:"s" == star %}checked{% endif %} required>
+                                    <label for="rating{{ star }}">★</label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- REVIEW TEXT -->
+                            <div class="form-group">
+                                <label for="reviewText">Your Review</label>
+                                <textarea name="review" id="reviewText" class="form-control" rows="4"
+                                    placeholder="Share your experience with this product..."
+                                    required>{% if user_review %}{{ user_review.review }}{% endif %}</textarea>
+                            </div>
+
+                            <!-- SUBMIT BUTTON -->
+                            <button type="submit" id="submitReviewBtn" class="btn btn-primary">
+                                <span id="reviewBtnText">
+                                    {% if user_review %}Update Review{% else %}Submit Review{% endif %}
+                                </span>
+                                <span id="reviewSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                            </button>
+
+                            <p id="reviewMessage" class="mt-3" role="status"></p>
+                        </form>
+
+                    {% else %}
+
+                        <div class="alert alert-light border">
+                            <p class="mb-2">Please log in to write a review.</p>
+                            <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Login to Review</a>
+                        </div>
+
+                    {% endif %}
+                </div>
+
+                <hr>
+
+                <!-- EXISTING CUSTOMER REVIEWS -->
+                <div id="reviewList">
+                    <h5 class="mb-3">Customer Feedback</h5>
+
+                    {% for review in reviews %}
+                    <div class="customer-review-item py-3 border-bottom">
+
+                        <div class="d-flex justify-content-between flex-wrap">
+                            <strong>{{ review.user.username }}</strong>
+                            <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                        </div>
+
+                        <div class="review-display-stars mt-2">
+    <span class="rating-stars" data-rating="{{ review.rating }}"></span>
+    <small class="text-muted">({{ review.rating }}/5)</small>
+</div>
+                        <p class="mt-2 mb-0">{{ review.review }}</p>
+
+                    </div>
+                    {% empty %}
+                    <p class="text-muted" id="noReviewsMessage">No customer reviews available yet.</p>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </section>
+
     </div>
 </section>
-
 
 <!-- =====================================================
      JAVASCRIPT
@@ -417,6 +595,202 @@ document.addEventListener('DOMContentLoaded', function() {
 
 });
 
+
+
+/* ================= PRODUCT REVIEW AJAX ================= */
+
+(function () {
+    const reviewForm = document.getElementById("productReviewForm");
+
+    if (!reviewForm) return;
+
+    const submitButton = document.getElementById("submitReviewBtn");
+    const buttonText = document.getElementById("reviewBtnText");
+    const spinner = document.getElementById("reviewSpinner");
+    const message = document.getElementById("reviewMessage");
+    const reviewList = document.getElementById("reviewList");
+
+
+    // Render stars according to the actual rating
+function createRatingStars(rating) {
+    const container = document.createElement("span");
+    container.className = "rating-stars";
+
+    const roundedRating = Math.round(Number(rating) || 0);
+
+    for (let i = 1; i <= 5; i++) {
+        const star = document.createElement("span");
+        star.textContent = "★";
+
+        if (i > roundedRating) {
+            star.className = "empty-star";
+        }
+
+        container.appendChild(star);
+    }
+
+    return container;
+}
+
+
+// Initialize server-rendered ratings on page load
+document.querySelectorAll(".rating-stars[data-rating]").forEach(function (element) {
+    const rating = element.dataset.rating;
+    element.replaceWith(createRatingStars(rating));
+});
+
+    reviewForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        if (submitButton.disabled) return;
+
+        submitButton.disabled = true;
+        spinner.classList.remove("d-none");
+        buttonText.textContent = "Submitting...";
+        message.textContent = "";
+
+        try {
+            const response = await fetch(reviewForm.action, {
+                method: "POST",
+                body: new FormData(reviewForm),
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to submit your review.");
+            }
+
+            // Update review summary
+            const summary = document.querySelector(".review-summary");
+
+            if (summary) {
+                summary.replaceChildren();
+
+                const heading = document.createElement("h3");
+                heading.textContent = `${Number(data.average_rating).toFixed(1)} / 5`;
+
+                const stars = createRatingStars(data.average_rating);
+
+                const count = document.createElement("p");
+                count.className = "text-muted";
+                count.textContent = `Based on ${data.review_count} customer reviews`;
+
+                summary.append(heading, stars, count);
+            }
+
+            // Update product rating
+            const productRating = document.querySelector(
+                ".content-body .rating-wrap"
+            );
+
+            if (productRating) {
+                productRating.replaceChildren();
+
+                const stars = createRatingStars(data.average_rating);
+
+                const average = document.createElement("strong");
+                average.textContent = Number(data.average_rating).toFixed(1);
+
+                const count = document.createElement("small");
+                count.className = "label-rating text-muted";
+                count.textContent = ` (${data.review_count} reviews)`;
+
+                productRating.append(stars, average, count);
+            }
+
+            // Find an existing review by its UID, if it is being updated
+            let reviewItem = data.review_uid
+                ? reviewList.querySelector(
+                    `[data-review-uid="${data.review_uid}"]`
+                )
+                : null;
+
+            const isUpdate = Boolean(reviewItem);
+
+            if (!reviewItem) {
+                reviewItem = document.createElement("div");
+                reviewItem.className =
+                    "customer-review-item py-3 border-bottom";
+                reviewItem.dataset.reviewUid = data.review_uid || "";
+            }
+
+            // Build review safely using textContent
+            reviewItem.replaceChildren();
+
+            const header = document.createElement("div");
+            header.className =
+                "d-flex justify-content-between flex-wrap";
+
+            const username = document.createElement("strong");
+            username.textContent = data.username;
+
+            const date = document.createElement("small");
+            date.className = "text-muted";
+            date.textContent = data.date;
+
+            header.append(username, date);
+
+            const rating = document.createElement("div");
+            rating.className = "review-display-stars mt-2";
+
+            rating.appendChild(createRatingStars(data.rating));
+
+            const ratingText = document.createElement("small");
+            ratingText.className = "text-muted ml-2";
+            ratingText.textContent = `(${data.rating}/5)`;
+
+            rating.append(ratingText);
+
+            const reviewText = document.createElement("p");
+            reviewText.className = "mt-2 mb-0";
+            reviewText.textContent = data.review;
+
+            reviewItem.append(header, rating, reviewText);
+
+            // Put updated reviews first
+            if (isUpdate) {
+                reviewList.insertBefore(reviewItem, reviewList.children[1] || null);
+            } else {
+                const heading = reviewList.querySelector("h5");
+                const emptyMessage = document.getElementById("noReviewsMessage");
+
+                if (emptyMessage) emptyMessage.remove();
+
+                if (heading) {
+                    heading.after(reviewItem);
+                } else {
+                    reviewList.append(reviewItem);
+                }
+            }
+
+            // Update button and message
+            message.textContent = data.message || "Your review was saved successfully.";
+            message.className = "mt-3 text-success";
+
+            buttonText.textContent = "Update Review";
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "mt-3 text-danger";
+
+        } finally {
+            submitButton.disabled = false;
+            spinner.classList.add("d-none");
+
+            if (buttonText.textContent === "Submitting...") {
+                buttonText.textContent = "Submit Review";
+            }
+        }
+    });
+})();
+
 </script>
+
+
+
 
 {% endblock %}

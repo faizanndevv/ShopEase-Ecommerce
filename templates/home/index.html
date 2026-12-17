@@ -221,10 +221,14 @@
 }
 
 .product-rating .stars {
-    color: #f5a623;
     font-size: 12px;
     letter-spacing: 1px;
     white-space: nowrap;
+    color: #D5D9E2;
+}
+
+.product-rating .stars-fill {
+    color: #f5a623;
 }
 
 .product-rating strong {
@@ -460,38 +464,25 @@
          Slugs below must match Category.slug values in the database.
          {% url ... as var %} does not raise an error if the URL is not defined yet,
          so this page keeps working until the backend is added. -->
-    
-<section class="category-grid" aria-label="Shop by category">
-
-    {% for category in categories %}
-
-    <a href="{% url 'category_products' category.slug %}"
-       class="category-card">
-
-        <div class="category-card__image">
-            {% if category.category_image %}
-                <img src="{{ category.category_image.url }}"
-                     alt="{{ category.category_name }}">
-            {% else %}
-                <i class="fas fa-image fa-3x"></i>
-            {% endif %}
-        </div>
-
-        <div class="category-card__label">
-            <span>{{ category.category_name }}</span>
-            <i class="fas fa-arrow-circle-right"></i>
-        </div>
-
-    </a>
-
-    {% empty %}
-
-    <p>No categories available.</p>
-
-    {% endfor %}
-
-</section>
-
+    <section class="category-grid" aria-label="Shop by category">
+        {% for category in categories %}
+        <a href="{% url 'category_products' category.slug %}" class="category-card">
+            <div class="category-card__image">
+                {% if category.category_image %}
+                    <img src="{{ category.category_image.url }}" alt="{{ category.category_name }}">
+                {% else %}
+                    <i class="fas fa-image fa-3x"></i>
+                {% endif %}
+            </div>
+            <div class="category-card__label">
+                <span>{{ category.category_name }}</span>
+                <i class="fas fa-arrow-circle-right"></i>
+            </div>
+        </a>
+        {% empty %}
+        <p>No categories available.</p>
+        {% endfor %}
+    </section>
 
     <!-- ================= OUR PRODUCTS ================= -->
     <section class="home-section" id="our-products">
@@ -506,7 +497,6 @@
         </div>
 
         {% if products %}
-
         <div class="product-grid" id="productGrid">
             {% for product in products %}
             <article class="home-product-card{% if forloop.counter > 5 %} is-extra{% endif %}">
@@ -515,12 +505,10 @@
                 <a href="{% url 'get_product' product.slug %}" class="product-image">
                     <div class="product-image__inner">
                         {% if product.home_images %}
-    <img src="{{ product.home_images.0.image.url }}"
-         alt="{{ product.product_name }}"
-         loading="lazy">
-{% else %}
-    <i class="fas fa-image fa-3x"></i>
-{% endif %}
+                            <img src="{{ product.home_images.0.image.url }}" alt="{{ product.product_name }}" loading="lazy">
+                        {% else %}
+                            <i class="fas fa-image fa-3x"></i>
+                        {% endif %}
                     </div>
                 </a>
 
@@ -528,87 +516,63 @@
 
                     <a href="{% url 'get_product' product.slug %}" class="product-name">{{ product.product_name }}</a>
 
-                    <!-- RATING (visual only; number and count appear only if the backend provides them) -->
+                    <!-- ================= DYNAMIC PRODUCT RATING ================= -->
                     <div class="product-rating" aria-label="Product rating">
-                        <span class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
-                        {% if product.average_rating %}<strong>{{ product.average_rating }}</strong>{% endif %}
-                        {% if product.review_count %}<span>({{ product.review_count }})</span>{% endif %}
+                        {% if product.review_count %}
+                            {% widthratio product.average_rating 5 100 as rating_percent %}
+                            <span class="stars" aria-label="{{ product.average_rating|floatformat:1 }} out of 5 stars">
+                                <span style="background: linear-gradient(to right, #f5a623 {{ rating_percent }}%, #D5D9E2 {{ rating_percent }}%); -webkit-background-clip: text; background-clip: text; color: transparent;">
+                                    ★★★★★
+                                </span>
+                            </span>
+                            <strong>{{ product.average_rating|floatformat:1 }}</strong>
+                            <span>({{ product.review_count }})</span>
+                        {% else %}
+                            <span class="text-muted">No ratings yet</span>
+                        {% endif %}
                     </div>
+                    <!-- ================= RATING END ================= -->
 
                     <!-- PRICE (actual price only) -->
                     <div class="product-price">Rs. {{ product.price }}/-</div>
 
-                    
-<!-- CART ACTIONS -->
+                    <!-- CART ACTIONS -->
+                    {% if product.color_variant.exists or product.size_variant.exists %}
+                        <div class="product-actions">
+                            <a href="{% url 'get_product' product.slug %}" class="btn-shop btn-shop--primary">
+                                <i class="fas fa-sliders-h"></i> View Details
+                            </a>
+                        </div>
+                    {% else %}
+                        <form method="post" action="{% url 'add_to_cart' %}" class="product-actions product-actions--horizontal">
+                            {% csrf_token %}
+                            <input type="hidden" name="product_id" value="{{ product.uid }}">
+                            <input type="hidden" name="quantity" value="1">
 
-{% if product.color_variant.exists or product.size_variant.exists %}
+                            <button type="submit" name="action" value="add" class="btn-shop btn-shop--primary">
+                                <i class="fas fa-shopping-cart"></i> Cart
+                            </button>
 
-    <div class="product-actions">
+                            <button type="submit" name="action" value="buy_now" class="btn-shop btn-shop--outline">
+                                <i class="fas fa-bolt"></i> Buy Now
+                            </button>
+                        </form>
+                    {% endif %}
 
-        <a href="{% url 'get_product' product.slug %}"
-           class="btn-shop btn-shop--primary">
+                </div>
+            </article>
+            {% endfor %}
+        </div>
 
-            <i class="fas fa-sliders-h"></i> View Details
+        {% else %}
+        <div class="empty-products">
+            <i class="fas fa-shopping-bag"></i>
+            <h5>No Products Available</h5>
+            <p>Our products will appear here soon.</p>
+        </div>
+        {% endif %}
 
-        </a>
-
-    </div>
-
-{% else %}
-
-    <form method="post"
-      action="{% url 'add_to_cart' %}"
-      class="product-actions product-actions--horizontal">
-
-    {% csrf_token %}
-
-    <input type="hidden" name="product_id" value="{{ product.uid }}">
-    <input type="hidden" name="quantity" value="1">
-
-    <button type="submit"
-            name="action"
-            value="add"
-            class="btn-shop btn-shop--primary">
-
-        <i class="fas fa-shopping-cart"></i> Cart
-
-    </button>
-
-    <button type="submit"
-            name="action"
-            value="buy_now"
-            class="btn-shop btn-shop--outline">
-
-        <i class="fas fa-bolt"></i> Buy Now
-
-    </button>
-
-</form>
-
-{% endif %}
-
-</div>
-</article>
-
-{% endfor %}
-
-</div>
-
-{% else %}
-
-<div class="empty-products">
-
-    <i class="fas fa-shopping-bag"></i>
-
-    <h5>No Products Available</h5>
-
-    <p>Our products will appear here soon.</p>
-
-</div>
-
-{% endif %}
-
-</section>
+    </section>
 
 </div>
 
@@ -620,24 +584,17 @@
 (function () {
 
     /* ---------- View All / Show Less ---------- */
-
     var btn = document.getElementById('viewAllBtn');
     var grid = document.getElementById('productGrid');
 
     if (btn && grid) {
         btn.addEventListener('click', function () {
-
             var open = grid.classList.toggle('show-all');
-
             btn.setAttribute('aria-expanded', open);
-
-            document.getElementById('viewAllText').textContent =
-                open ? 'Show Less' : 'View All';
-
+            document.getElementById('viewAllText').textContent = open ? 'Show Less' : 'View All';
         });
     }
 
 })();
 </script>
 {% endblock %}
-

@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse
 from django.template.loader import render_to_string
-from django.db.models import Q, Prefetch, Min, Max
+from django.db.models import Q, Prefetch, Min, Max, Avg, Count
 from decimal import Decimal, InvalidOperation
 
 from products.models import (
@@ -23,10 +23,11 @@ def index(request):
     # Product images are stored in home_images to avoid
     # additional database queries inside the template.
 
-    products = Product.objects.prefetch_related(
-    Prefetch('product_images', to_attr='home_images'),
-    'color_variant',
-    'size_variant').order_by('display_order')
+    products = (
+        Product.objects
+        .annotate(average_rating=Avg('reviews__rating'), review_count=Count('reviews', distinct=True))
+        .prefetch_related(Prefetch('product_images', to_attr='home_images'), 'color_variant', 'size_variant')
+        .order_by('display_order'))
 
     # Handle homepage search.
     if search_query:
@@ -59,12 +60,15 @@ def category_products(request, slug):
     )
 
     products = Product.objects.filter(
-        category=category
-    ).prefetch_related(
-        'product_images',
-        'color_variant',
-        'size_variant'
-    )
+    category=category
+).annotate(
+    average_rating=Avg('reviews__rating'),
+    review_count=Count('reviews', distinct=True)
+).prefetch_related(
+    'product_images',
+    'color_variant',
+    'size_variant'
+)
 
     # Calculate minimum and maximum product prices.
     price_range = products.aggregate(
@@ -123,41 +127,41 @@ def filter_category_products(request, slug):
 
     # Fetch only the product fields required by the partial.
     products = Product.objects.filter(
-        category=category,
-        price__gte=min_price,
-        price__lte=max_price
-    ).only(
-        'uid',
-        'product_name',
-        'slug',
-        'price',
-    ).prefetch_related(
+    category=category,
+    price__gte=min_price,
+    price__lte=max_price
+).annotate(
+    average_rating=Avg('reviews__rating'),
+    review_count=Count('reviews', distinct=True)
+).only(
+    'uid',
+    'product_name',
+    'slug',
+    'price',
+).prefetch_related(
 
-        # Fetch product images with only required fields.
-        Prefetch(
-            'product_images',
-            queryset=ProductImage.objects.only(
-                'uid',
-                'product_id',
-                'image',
-            ),
-            to_attr='filter_images'
+    Prefetch(
+        'product_images',
+        queryset=ProductImage.objects.only(
+            'uid',
+            'product_id',
+            'image',
         ),
+        to_attr='filter_images'
+    ),
 
-        # Only the variant primary keys are needed
-        # to check whether variants exist.
-        Prefetch(
-            'color_variant',
-            queryset=ColorVariant.objects.only('uid'),
-            to_attr='filter_colors'
-        ),
+    Prefetch(
+        'color_variant',
+        queryset=ColorVariant.objects.only('uid'),
+        to_attr='filter_colors'
+    ),
 
-        Prefetch(
-            'size_variant',
-            queryset=SizeVariant.objects.only('uid'),
-            to_attr='filter_sizes'
-        )
+    Prefetch(
+        'size_variant',
+        queryset=SizeVariant.objects.only('uid'),
+        to_attr='filter_sizes'
     )
+)
 
     # Measure database fetching and prefetching separately.
     query_start = time.perf_counter()

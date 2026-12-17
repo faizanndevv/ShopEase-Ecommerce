@@ -125,6 +125,245 @@
             text-align: left;
         }
     }
+
+    /* ================= PRODUCT REVIEW POPUP ================= */
+
+.review-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(15, 25, 50, 0.62);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.review-popup-overlay.show {
+    display: flex;
+}
+
+.review-popup {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #E4EAF8;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+}
+
+.review-popup-header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.review-popup-header h4 {
+    color: #0A22A4;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.review-popup-header p {
+    color: #687086;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+.review-popup-close {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    border: none;
+    background: transparent;
+    color: #687086;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.review-popup-close:hover {
+    color: #0A22A4;
+}
+
+.review-product-card {
+    border: 1px solid #E4EAF8;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.review-product-name {
+    color: #17213b;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.review-star-selection {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 15px;
+}
+
+.review-star {
+    border: none;
+    background: transparent;
+    color: #D5D9E2;
+    font-size: 28px;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.review-star.active {
+    color: #F5A623;
+}
+
+.review-star:focus {
+    outline: 2px solid #0A22A4;
+    outline-offset: 3px;
+}
+
+.review-popup-textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 11px 13px;
+    border: 1px solid #DCE2EF;
+    border-radius: 7px;
+    resize: vertical;
+    font-size: 13px;
+    color: #17213b;
+}
+
+.review-popup-textarea:focus {
+    outline: none;
+    border-color: #0A22A4;
+    box-shadow: 0 0 0 3px rgba(10, 34, 164, 0.08);
+}
+
+.review-submit-btn {
+    background: #0A22A4;
+    color: #ffffff;
+    border: 1px solid #0A22A4;
+    border-radius: 7px;
+    padding: 10px 19px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.review-submit-btn:hover {
+    background: #00DDEB;
+    border-color: #00DDEB;
+    color: #0A22A4;
+}
+
+.review-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.review-popup-message {
+    display: none;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.review-popup-message.success {
+    display: block;
+    color: #16834a;
+}
+
+.review-popup-message.error {
+    display: block;
+    color: #dc3545;
+}
+
+.review-popup-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.review-skip-btn {
+    background: transparent;
+    border: none;
+    color: #687086;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 9px 5px;
+}
+
+.review-skip-btn:hover {
+    color: #0A22A4;
+}
+
+.review-existing-label {
+    color: #16834a;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 576px) {
+    .review-popup {
+        padding: 25px 18px;
+    }
+
+    .review-product-card {
+        padding: 15px;
+    }
+}
+
+#skipReviewPopup {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: block;
+    width: 100%;
+    padding: 13px 18px;
+    margin-top: 12px;
+
+    background: #0A22A4;
+    color: #ffffff;
+    border: 1px solid #0A22A4;
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+
+    box-shadow: 0 -4px 14px rgba(10, 34, 164, 0.12);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+#skipReviewPopup:hover {
+    background: #081B85;
+    border-color: #081B85;
+    box-shadow: 0 -4px 16px rgba(10, 34, 164, 0.2);
+}
+
+#skipReviewPopup:focus-visible {
+    outline: 3px solid rgba(0, 221, 235, 0.65);
+    outline-offset: 3px;
+}
+
+@media (max-width: 576px) {
+    #skipReviewPopup {
+        padding: 14px 16px;
+        font-size: 14px;
+    }
+}
+
+.review-popup {
+    max-height: 90vh;
+    overflow-y: auto;
+}
 </style>
 
 <div class="payment-success-wrapper">
@@ -217,5 +456,317 @@
     </div>
 
 </div>
+
+
+{% if payment and purchased_items %}
+
+<div class="review-popup-overlay" id="reviewPopup">
+
+    <div class="review-popup" role="dialog"
+         aria-modal="true"
+         aria-labelledby="reviewPopupTitle">
+
+        <button type="button"
+                class="review-popup-close"
+                id="closeReviewPopup"
+                aria-label="Close review popup">
+            &times;
+        </button>
+
+        <div class="review-popup-header">
+
+            <h4 id="reviewPopupTitle">
+                How was your shopping experience?
+            </h4>
+
+            <p>
+                Share your experience with the products you purchased.
+            </p>
+
+        </div>
+
+        <div id="reviewProductList">
+
+            {% for item in purchased_items %}
+
+            <div class="review-product-card">
+
+                <h5 class="review-product-name">
+                    {{ item.product.product_name }}
+                </h5>
+
+                {% if item.user_review %}
+                    <p class="review-existing-label">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        You have already reviewed this product.
+                        You can update your review below.
+                    </p>
+                {% endif %}
+
+                <form class="payment-review-form"
+                      method="POST"
+                      action="{% url 'submit_product_review' item.product.slug %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="rating"
+                           class="selected-review-rating"
+                           value="{% if item.user_review %}{{ item.user_review.rating }}{% endif %}">
+
+                    <label class="d-block font-weight-bold small">
+                        Your Rating
+                    </label>
+
+                    <div class="review-star-selection">
+
+                        {% for star in "12345" %}
+
+                        <button type="button"
+                                class="review-star {% if item.user_review and forloop.counter <= item.user_review.rating %}active{% endif %}"
+                                data-rating="{{ forloop.counter }}"
+                                aria-label="{{ forloop.counter }} star rating">
+                            ★
+                        </button>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <label class="d-block font-weight-bold small"
+                           for="reviewText{{ forloop.counter }}">
+                        Your Review
+                    </label>
+
+                    <textarea
+                        id="reviewText{{ forloop.counter }}"
+                        name="review"
+                        class="review-popup-textarea"
+                        placeholder="Tell us what you think about this product..."
+                        required>{% if item.user_review %}{{ item.user_review.review }}{% endif %}</textarea>
+
+                    <button type="submit"
+                            class="review-submit-btn mt-3">
+
+                        <i class="fas fa-paper-plane mr-1"></i>
+                        {% if item.user_review %}
+                            Update Review
+                        {% else %}
+                            Submit Review
+                        {% endif %}
+
+                    </button>
+
+                    <div class="review-popup-message"
+                         role="status"
+                         aria-live="polite">
+                    </div>
+
+                </form>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="review-popup-footer">
+
+            <small class="text-muted">
+                Your feedback helps other customers.
+            </small>
+
+            <button type="button"
+                    class="review-skip-btn"
+                    id="skipReviewPopup">
+                Skip for now
+                <i class="fas fa-arrow-right ml-1"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const popup = document.getElementById('reviewPopup');
+
+    if (!popup) {
+        return;
+    }
+
+    const closeButton = document.getElementById('closeReviewPopup');
+    const skipButton = document.getElementById('skipReviewPopup');
+
+    // Show the popup only once per payment per browser tab.
+    const storageKey = 'shopease_review_popup_{{ payment.uid }}';
+
+    try {
+        if (sessionStorage.getItem(storageKey)) {
+            return;
+        }
+
+        sessionStorage.setItem(storageKey, 'shown');
+
+    } catch (error) {
+        // Continue showing the popup if browser storage is unavailable.
+    }
+
+    popup.classList.add('show');
+
+    // Close the popup.
+    function closePopup() {
+        popup.classList.remove('show');
+    }
+
+    closeButton.addEventListener('click', closePopup);
+    skipButton.addEventListener('click', closePopup);
+
+    // Close when clicking outside the popup.
+    popup.addEventListener('click', function (event) {
+        if (event.target === popup) {
+            closePopup();
+        }
+    });
+
+    // Close when pressing Escape.
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && popup.classList.contains('show')) {
+            closePopup();
+        }
+    });
+
+    // Handle interactive star selection.
+    document.querySelectorAll('.review-star-selection').forEach(function (starGroup) {
+
+        const form = starGroup.closest('.payment-review-form');
+        const ratingInput = form.querySelector('.selected-review-rating');
+        const stars = starGroup.querySelectorAll('.review-star');
+
+        function updateStars(rating) {
+
+            stars.forEach(function (star) {
+
+                const starRating = Number(star.dataset.rating);
+
+                star.classList.toggle(
+                    'active',
+                    starRating <= rating
+                );
+
+                star.setAttribute(
+                    'aria-pressed',
+                    starRating <= rating ? 'true' : 'false'
+                );
+
+            });
+
+        }
+
+        stars.forEach(function (star) {
+
+            star.addEventListener('click', function () {
+
+                const rating = Number(this.dataset.rating);
+
+                ratingInput.value = rating;
+
+                updateStars(rating);
+
+            });
+
+        });
+
+        // Initialize stars for an existing review.
+        updateStars(Number(ratingInput.value) || 0);
+
+    });
+
+    // Submit reviews using AJAX.
+    document.querySelectorAll('.payment-review-form').forEach(function (form) {
+
+        form.addEventListener('submit', async function (event) {
+
+            event.preventDefault();
+
+            const rating = form.querySelector('.selected-review-rating').value;
+            const reviewText = form.querySelector('textarea[name="review"]').value.trim();
+
+            const submitButton = form.querySelector('.review-submit-btn');
+            const message = form.querySelector('.review-popup-message');
+
+            message.className = 'review-popup-message';
+            message.textContent = '';
+
+            if (!rating || Number(rating) < 1 || Number(rating) > 5) {
+                message.textContent = 'Please select a star rating.';
+                message.classList.add('error');
+                return;
+            }
+
+            if (!reviewText) {
+                message.textContent = 'Please write your review.';
+                message.classList.add('error');
+                return;
+            }
+
+            const originalButtonText = submitButton.innerHTML;
+
+            submitButton.disabled = true;
+            submitButton.innerHTML =
+                '<i class="fas fa-spinner fa-spin mr-1"></i> Submitting...';
+
+            try {
+
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || 'Unable to submit your review.'
+                    );
+                }
+
+                message.textContent = data.message;
+                message.classList.add('success');
+
+                submitButton.innerHTML =
+                    '<i class="fas fa-check mr-1"></i> Review Saved';
+
+                // Prevent accidental duplicate submissions.
+                submitButton.disabled = true;
+
+            } catch (error) {
+
+                message.textContent =
+                    error.message || 'Something went wrong. Please try again.';
+
+                message.classList.add('error');
+
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonText;
+
+            }
+
+        });
+
+    });
+
+});
+</script>
 
 {% endblock %}
